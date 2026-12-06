@@ -31,7 +31,7 @@ These clauses aren't neutral sample data. Each one tests whether a tool or a rea
 |---|---|---|
 | Corrigendum 2 → SCC 12.1 | LD rate changes from 0.5% to **1%**/week. The 10% cap is unchanged, so the cap is now hit in 10 weeks instead of 20 | Apply the amendment, keep both versions, and cite both sources |
 | Corrigendum 2 vs SCC 12.3 | 12.3 also says 0.5%, but in different words ("per week" vs "for each week"). The corrigendum amends **only 12.1** | Don't spread the amendment to 12.3. A naive "replace 0.5% → 1%" would get this wrong |
-| SCC 12.3 vs 12.1 vs 26.1 | Milestone LD is "in addition to" 12.1 and outside its 10% ceiling, so the only remaining bound is the 100% liability cap in 26.1 | Flag the interaction for a human. Don't settle it silently |
+| SCC 12.3 vs 12.1 vs 26.1 | Milestone LD is "in addition to" 12.1 and outside its 10% ceiling. Whether the 100% aggregate cap in 26.1 bounds it is a legal question | Flag the interaction for legal review. No interpretation is asserted |
 | SCC 14.1 vs 14.2 | Firm price (14.1) vs plate price variation (14.2, "notwithstanding"). 14.2 is narrow: plates for the bullets only, owner-caused delay only | Model as a rule plus a scoped exception. Flag that **Annexure P-3 is referenced but missing** |
 | SCC 12.1 | "each week of delay **or part thereof**" | Round up: LD weeks = ceil(days / 7). Deterministic, so Python does it, not the LLM |
 | SCC 22.1 → 4.1 → 9.1 | DLP = later of (final acceptance + 12 months, mechanical completion + 18 months). PBG validity = DLP end + 90 days. Retention is released after the DLP | Chain of dependent dates. Computed by the rule engine; recomputed when actual dates change |
@@ -42,7 +42,7 @@ These clauses aren't neutral sample data. Each one tests whether a tool or a rea
 | SCC 25.1 | Owner can set off dues across **other** contracts | Billing risk invisible inside one project. Flag it |
 | SCC 1.4 | Progressive site handover | Evidence source for owner-delay EOT claims (links to 18.1) |
 
-**Illustrative impact** (assumed Contract Price ₹100 Cr, for illustration only). A 6-week overall delay costs ₹3 Cr in LD under the original text and **₹6 Cr after Corrigendum 2**. If a bid or execution team misses the corrigendum, that's an unbudgeted ₹3 Cr.
+**Illustrative impact** (assumed Contract Price ₹100 Cr, for illustration only). Illustrative SCC 12.1 exposure for a 6-week overall delay is ₹3 Cr under the original text and **₹6 Cr after Corrigendum 2**. This is exposure arithmetic, not an amount actually payable (that depends on EOTs, the facts and enforcement). A team that misses the corrigendum under-states exposure by ₹3 Cr.
 
 ## 3. Independent evaluation of the proposed product direction
 
