@@ -1,0 +1,10 @@
+# Runtime (all free, open-source)
+pymupdf>=1.24
+pydantic>=2.6,<3
+python-dateutil>=2.8
+pandas>=2.0
+requests>=2.31
+streamlit>=1.35
+reportlab>=4.0   # only for scripts/make_sample_pdfs.py
+# Tests
+pytest>=8.0

@@ -1,0 +1,97 @@
+{
+ "_note": "Verbatim text of Appendix B (fictional sample clauses written for the take-home assignment). Page placement is ours (assumption A13).",
+ "contract": {
+  "title": "Special Conditions of Contract (SCC) - LPG storage facility with three mounded bullets",
+  "clauses": [
+   {
+    "page": 1,
+    "id": "SCC 1.4",
+    "title": "Time for Completion",
+    "body": "The Works shall be completed within 18 (eighteen) months from the date of the Letter of Acceptance (LOA). The site shall be handed over to the Contractor progressively, as work fronts become available."
+   },
+   {
+    "page": 1,
+    "id": "SCC 4.1",
+    "title": "Performance Bank Guarantee",
+    "body": "Within 21 days of the LOA, the Contractor shall furnish a Performance Bank Guarantee for 10% of the Contract Price, valid until 90 days beyond the end of the Defect Liability Period."
+   },
+   {
+    "page": 1,
+    "id": "SCC 7.2",
+    "title": "Mobilisation Advance",
+    "body": "An interest-bearing mobilisation advance of up to 10% of the Contract Price, at 10% simple interest per year, will be paid against an unconditional bank guarantee of equal value. The advance shall be recovered from running bills, starting when 10% of the Contract Price has been billed and ending when 80% has been billed."
+   },
+   {
+    "page": 1,
+    "id": "SCC 9.1",
+    "title": "Terms of Payment",
+    "body": "Running account bills shall be paid within 30 days of certification by the Engineer-in-Charge. 5% of each running bill shall be retained and released after the Defect Liability Period ends."
+   },
+   {
+    "page": 2,
+    "id": "SCC 12.1",
+    "title": "Liquidated Damages",
+    "body": "If the Contractor fails to complete the Works within the Time for Completion, the Owner shall recover liquidated damages at 0.5% of the Contract Price for each week of delay or part thereof, subject to a maximum of 10% of the Contract Price."
+   },
+   {
+    "page": 2,
+    "id": "SCC 12.3",
+    "title": "Milestone Liquidated Damages",
+    "body": "Mechanical completion of the three mounded bullets shall be achieved within 14 months of the LOA. For delay to this milestone, liquidated damages at 0.5% of the Contract Price per week shall apply, in addition to those under SCC 12.1. The ceiling in SCC 12.1 shall not apply to this clause."
+   },
+   {
+    "page": 2,
+    "id": "SCC 14.1",
+    "title": "Price Basis",
+    "body": "The Contract Price is firm and shall not be subject to any price variation during the currency of the Contract, including any extension of time."
+   },
+   {
+    "page": 2,
+    "id": "SCC 14.2",
+    "title": "Price Variation for Plates",
+    "body": "Notwithstanding SCC 14.1, price variation shall apply to steel plates for the mounded bullets only, using the formula at Annexure P-3, and only for delays solely attributable to the Owner."
+   },
+   {
+    "page": 3,
+    "id": "SCC 16.2",
+    "title": "Owner-Supplied Material",
+    "body": "Pipes of 8-inch diameter and above will be supplied by the Owner free of cost. The Contractor shall account for all such material. Wastage beyond 2.5% shall be recovered from the Contractor at 1.5 times the issue rate."
+   },
+   {
+    "page": 3,
+    "id": "SCC 18.1",
+    "title": "Notice of Claims",
+    "body": "Any claim for extension of time or additional payment shall be notified in writing to the Engineer-in-Charge within 14 days of the event giving rise to it. A claim not so notified shall be deemed waived."
+   },
+   {
+    "page": 3,
+    "id": "SCC 19.1",
+    "title": "Variations",
+    "body": "The Owner may increase or decrease the scope by up to 25% of the Contract Price. Such variations shall be executed at the rates in the Contract, and no extension of the Time for Completion shall be granted on this account."
+   },
+   {
+    "page": 3,
+    "id": "SCC 22.1",
+    "title": "Defect Liability Period",
+    "body": "12 months from the date of final acceptance, or 18 months from mechanical completion, whichever ends later."
+   },
+   {
+    "page": 3,
+    "id": "SCC 25.1",
+    "title": "Recovery of Dues",
+    "body": "The Owner may recover any sum due from the Contractor under this Contract from any amount payable to the Contractor under this or any other contract with the Owner."
+   },
+   {
+    "page": 3,
+    "id": "SCC 26.1",
+    "title": "Limitation of Liability",
+    "body": "The Contractor's total liability under the Contract shall not exceed 100% of the Contract Price, except in cases of fraud or wilful misconduct. Neither party shall be liable for indirect or consequential loss."
+   }
+  ]
+ },
+ "corrigendum": {
+  "heading": "Corrigendum No. 2",
+  "meta": "issued 10 days before the bid due date",
+  "body": "In SCC 12.1, the words \"0.5% of the Contract Price for each week\" are replaced by \"1% of the Contract Price for each week\". All other terms remain unchanged."
+ }
+}

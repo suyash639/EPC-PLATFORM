@@ -1,6 +1,6 @@
 # Phase 3 — Prototype Design: Contract Intelligence Engine
 
-Status: design for review. **No code has been written.** Everything below is a plan; nothing here is claimed to work yet.
+Status: **approved 2026-12-07 with safeguards D25–D31** (see DECISIONS.md). Where this document differs from those safeguards, the safeguards win. In particular: SCC 12.3 rounding has **no default** (D25), and corrigendum order uses references and dates before numbering (D26). What was actually built is described in `phase4_build_notes.md`.
 Provenance tags: **[AI]** model interpretation (always a draft) · **[Calc]** deterministic Python on stated inputs · **[Human]** approved by a named reviewer.
 
 ---

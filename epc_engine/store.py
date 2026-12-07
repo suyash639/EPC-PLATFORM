@@ -1,0 +1,67 @@
+"""Save/load a register as JSON; export the APPROVED register only (JSON / CSV)."""
+from __future__ import annotations
+
+import csv
+import io
+import json
+from pathlib import Path
+
+from .models import ContractRegister
+
+WORKSPACE = Path(__file__).resolve().parents[1] / "workspace"
+
+
+def save(reg: ContractRegister, path: str | Path | None = None) -> Path:
+    path = Path(path) if path else WORKSPACE / f"{reg.contract_id}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(reg.model_dump_json(indent=1), encoding="utf-8")
+    return path
+
+
+def load(path: str | Path) -> ContractRegister:
+    return ContractRegister.model_validate_json(Path(path).read_text(encoding="utf-8"))
+
+
+def approved_records(reg: ContractRegister) -> list[dict]:
+    out = []
+    for o in reg.obligations:
+        if o.review.status != "approved":
+            continue
+        clause = reg.clause(o.clause_id)
+        out.append({
+            "obligation_id": o.obligation_id, "clause_id": o.clause_id, "clause_version": o.clause_version,
+            "clause_title": clause.title if clause else "", "category": o.category,
+            "obligation_type": o.obligation_type, "obligated_party": o.obligated_party, "summary": o.summary,
+            "parameters": o.parameters, "conditions": o.conditions, "consequence": o.consequence,
+            "relationships": [r.model_dump() for r in o.relationships],
+            "source_doc": o.evidence.doc_id, "source_page": o.evidence.page, "quote": o.evidence.quote,
+            "amended_by": [f"{a.source} ({a.doc_id} p.{a.page})" for a in o.amendment_evidence],
+            "interpretations": [i.model_dump() for i in reg.interpretations if i.obligation_id == o.obligation_id],
+            "consumers": o.consumers, "flags": [f.code for f in o.flags],
+            "extracted_by": f"{o.provenance.origin}:{o.provenance.provider}/{o.provenance.model}",
+            "prompt_version": o.provenance.prompt_version,
+            "approved_by": o.review.reviewer, "approver_role": o.review.role, "approved_at": o.review.at,
+            "review_comment": o.review.comment, "tag": "[Human]",
+        })
+    return out
+
+
+def export_json(reg: ContractRegister) -> str:
+    return json.dumps({"contract_id": reg.contract_id, "mode": reg.provider_label,
+                       "note": "Approved obligations only. ₹ figures are not included; see the calculator.",
+                       "obligations": approved_records(reg)}, indent=1, ensure_ascii=False, default=str)
+
+
+def export_csv(reg: ContractRegister) -> str:
+    rows = approved_records(reg)
+    buf = io.StringIO()
+    cols = ["obligation_id", "clause_id", "clause_version", "clause_title", "category", "obligation_type",
+            "obligated_party", "summary", "parameters", "consequence", "source_doc", "source_page", "quote",
+            "amended_by", "interpretations", "consumers", "flags", "extracted_by", "prompt_version",
+            "approved_by", "approver_role", "approved_at", "review_comment"]
+    w = csv.DictWriter(buf, fieldnames=cols, extrasaction="ignore")
+    w.writeheader()
+    for r in rows:
+        w.writerow({k: (json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else v)
+                    for k, v in r.items()})
+    return buf.getvalue()
