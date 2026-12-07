@@ -263,7 +263,7 @@ c.push(table([2600, 1500, 6078], ["What", "Status", "Detail"], [
 c.push(gap(40));
 c.push(P("**Key assumptions** [[ASSUME]]: A1 Contract Price ₹100 Cr; A3 pro-rata advance recovery (SCC 7.2 is silent); A5–A8 baselines for value and effort, to be measured in a pilot; A16 planned MC/FA dates until actuals are entered; A22 the role-wording vocabulary. All 22 are in ASSUMPTIONS.md and shown in the app next to the outputs they affect.", { size: 19, after: 40 }));
 c.push(P("**Prototype access.** {prototype_access}", { size: 19, after: 40 }));
-c.push(P("**Tools used.** Claude Code (Anthropic) as coding and drafting assistant; Python with PyMuPDF, pydantic, Streamlit and pytest; optional Groq/Gemini providers behind one interface. **Supplementary (optional):** a 21-page decision rationale report (deliverables/) and phase documents, decision log and assumptions register (docs/, DECISIONS.md, ASSUMPTIONS.md).", { size: 19, after: 0 }));
+c.push(P("**Tools used.** Claude Code (Anthropic) as coding and drafting assistant; Python with PyMuPDF, pydantic, Streamlit and pytest; optional Groq/Gemini providers behind one interface. **Supplementary (optional):** a 22-page decision rationale report (deliverables/) and phase documents, decision log and assumptions register (docs/, DECISIONS.md, ASSUMPTIONS.md).", { size: 19, after: 0 }));
 
 // =====================================================================================
 const doc = new Document({

@@ -179,11 +179,11 @@ def architecture():
         s.rect(20, y, 12, 150, fill=col, stroke=col, rx=4)
         s.text(50, y + 34, name, 17, "bold", col, "start")
         s.text(50, y + 58, tag, 14, "normal", col, "start")
-    s.text(800, 50, "Contract Intelligence Engine: processing flow (as built in the Phase 4 MVP)", 20, "bold", NAVY)
+    s.text(800, 50, "Contract Intelligence Engine: processing flow (as built; grounding hardened in Phase 6A)", 20, "bold", NAVY)
     steps = [  # (label lines, lane index, x)
         (["1 Ingest PDF", "text + page no."], 0, 290), (["2 Split into", "clauses (regex)"], 0, 460),
         (["3 Apply", "corrigenda"], 0, 630), (["4 Extract typed", "obligations"], 1, 800),
-        (["5 Validate: quote,", "numbers, refs"], 0, 970), (["6 Risk rules", "R01–R12"], 0, 1140),
+        (["5 Validate: quote,", "number roles, party"], 0, 970), (["6 Risk rules", "R01–R17"], 0, 1140),
         (["7 Approve · edit ·", "reject · to legal"], 2, 1310), (["8 Dates & money", "approved inputs"], 0, 1480),
     ]
     ys = {0: 150, 1: 320, 2: 490}
@@ -202,7 +202,7 @@ def architecture():
                 s.path(f"M{px + bw / 2},{py + 8} L{(px + x) / 2},{py + 8} L{(px + x) / 2},{y + 8} L{x - bw / 2 - 2},{y + 8}", SLATE, 2)
         prev = (x, y)
     s.text(800, 388, "Groq · Gemini · Demo (reference extractions) behind one interface", 13, "normal", AMBER)
-    s.text(1310, 558, "Legal-flagged items need the Legal role", 13, "normal", GREEN)
+    s.text(1310, 558, "Legal role for legal flags · no override of a failed check", 13, "normal", GREEN)
     s.text(800, 592, "Export contains approved items only, each with source clause, page, reviewer and timestamp.", 14, "normal", MUTED, italic=True)
     s.save("04_architecture")
 
@@ -210,14 +210,15 @@ def architecture():
 # 5. Roadmap ------------------------------------------------------------------------------
 def roadmap():
     s = SVG(1600, 470)
-    s.text(30, 40, "Assignment phases (status as of 7 December 2026)", 18, "bold", NAVY, "start")
+    s.text(30, 40, "Assignment phases (status as of 8 December 2026)", 18, "bold", NAVY, "start")
     phases = [("1", "Requirements", "& strategy", "Complete · approved", GREEN),
               ("2", "Process map", "& prioritisation", "Complete · approved", GREEN),
               ("3", "Prototype", "design", "Complete · approved", GREEN),
               ("4", "Working", "implementation", "Complete · approved", GREEN),
-              ("5", "Testing &", "validation", "Done · awaiting review", AMBER),
-              ("6", "Final four-page", "submission", "Not started", MUTED)]
-    w, h, x0, y = 250, 110, 30, 70
+              ("5", "Testing &", "validation", "Accepted · test milestone", GREEN),
+              ("6A", "Trustworthiness", "hardening", "Accepted · build milestone", GREEN),
+              ("6", "Four-page", "submission", "Written · 8 Dec 2026", AMBER)]
+    w, h, x0, y = 214, 110, 30, 70
     for i, (n, a, b, st, col) in enumerate(phases):
         x = x0 + i * (w + 8)
         pts = f"{x},{y} {x + w - 28},{y} {x + w},{y + h / 2} {x + w - 28},{y + h} {x},{y + h} {x + 28 if i else x},{y + h / 2}"
@@ -226,8 +227,8 @@ def roadmap():
         s.parts.append(f'<polygon points="{pts}" fill="{fill}" stroke="{NAVY if col != MUTED else BORDER}" stroke-width="1.5"/>')
         s.text(x + w / 2, y + 40, f"Phase {n}", 14, "bold", "#CFE3E2" if col != MUTED else MUTED)
         s.lines(x + w / 2, y + 64, [a, b], 16, "bold", self_col)
-        s.rect(x + 30, y + h + 14, w - 60, 30, fill=WHITE, stroke=col, sw=1.5, rx=15)
-        s.text(x + w / 2, y + h + 34, st, 13, "bold", col)
+        s.rect(x + 10, y + h + 14, w - 20, 30, fill=WHITE, stroke=col, sw=1.5, rx=15)
+        s.text(x + w / 2, y + h + 34, st, 12, "bold", col)
     s.text(30, 290, "Product sequence after the assignment (proposed)", 18, "bold", NAVY, "start")
     prods = [("Contract Intelligence", "Engine (MVP)", TEAL, False), ("Claim Notice", "Guard", NAVY, False),
              ("Running-Bill", "Deduction Check", NAVY, False), ("Procurement", "Compliance Checker", MUTED, True),
