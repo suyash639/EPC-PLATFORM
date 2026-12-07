@@ -3,10 +3,10 @@
 Blocking flags (approval impossible until edited and re-validated):
   UNGROUNDED_QUOTE, UNGROUNDED_NUMBER, MISSING_PARAMETER, UNKNOWN_PARAMETER, INVALID_PARAMETER
   FIELD_CONTRADICTED:<field>, PARTY_MISMATCH        the text says otherwise (Phase 6A, grounding.py):
-                                                     edit, reject, or override with a recorded reason
+                                                     edit (validation must then pass) or reject; no override (D53)
   FIELD_UNVERIFIED:<field>, PARTY_UNVERIFIED        the text does not settle it: a reviewer must confirm
 Non-blocking flags: MISSING_REFERENCE, NOT_STATED (clause silent -> human interpretation needed),
-  FIELD_CONFIRMED / FIELD_OVERRIDDEN (a recorded reviewer decision on a field)
+  FIELD_CONFIRMED / PARTY_CONFIRMED (a reviewer confirmed an unverified field; never a contradicted one)
 """
 from __future__ import annotations
 
@@ -90,8 +90,7 @@ def _code(e: FieldEvidence, kind: str) -> str:
     party = e.field in PARTY_FIELDS
     base = {"contradicted": "PARTY_MISMATCH" if party else "FIELD_CONTRADICTED",
             "unverified": "PARTY_UNVERIFIED" if party else "FIELD_UNVERIFIED",
-            "confirmed": "PARTY_CONFIRMED" if party else "FIELD_CONFIRMED",
-            "overridden": "PARTY_OVERRIDDEN" if party else "FIELD_OVERRIDDEN"}[kind]
+            "confirmed": "PARTY_CONFIRMED" if party else "FIELD_CONFIRMED"}[kind]
     return base if e.field == "obligated_party" else f"{base}:{e.field}"
 
 
@@ -99,14 +98,17 @@ def field_flags(ob: Obligation) -> list[Flag]:
     out = []
     for e in ob.field_evidence:
         name = "Responsible party" if e.field == "obligated_party" else f"'{e.field}'"
-        if e.decision is not None and e.status in ("unverified", "contradicted"):
+        if e.status == "contradicted":
+            legacy = (f" A recorded override by {e.decision.reviewer} is ignored: overrides were withdrawn (D53)."
+                      if e.decision is not None else "")
+            out.append(Flag(code=_code(e, "contradicted"), severity="critical", blocking=True,
+                            message=f"{name}: {e.reason} Edit the value with the supporting clause text, or "
+                                    f"reject.{legacy}"))
+        elif e.decision is not None and e.status == "unverified" and e.decision.action == "confirmed":
             d = e.decision
-            out.append(Flag(code=_code(e, d.action), severity="info" if d.action == "confirmed" else "high",
+            out.append(Flag(code=_code(e, "confirmed"), severity="info",
                             message=f"{name} was {e.status} by the validator ({e.reason}) and {d.action} by "
                                     f"{d.reviewer} ({d.role}) at {d.at}: {d.comment}"))
-        elif e.status == "contradicted":
-            out.append(Flag(code=_code(e, "contradicted"), severity="critical", blocking=True,
-                            message=f"{name}: {e.reason} Edit the value, reject, or override with a reason."))
         elif e.status == "unverified":
             out.append(Flag(code=_code(e, "unverified"), severity="high", blocking=True,
                             message=f"{name}: {e.reason}" + ("" if "confirm" in e.reason else

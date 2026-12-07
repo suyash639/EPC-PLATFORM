@@ -1,3 +1,4 @@
+import os
 """Provider layer: no network in tests; no silent fallback (D3, D22, D31)."""
 import json
 
@@ -79,7 +80,7 @@ def test_retry_on_429_then_fail_without_fallback():
     p = GroqProvider("K", "m", post=post, sleep=lambda s: None)
     with pytest.raises(LLMError):
         p.complete_json("s", "u", {}, {})
-    assert len(calls) == 3
+    assert len(calls) == 6                    # Phase 6A: 6 attempts, waits as the 429 says
 
 
 def test_no_retry_on_401():
@@ -114,3 +115,56 @@ def test_live_output_is_validated_like_demo(reg):
     obs, status = extract_clause(reg.clause("SCC 18.1"), p, [])
     o = validate_obligation(obs[0], reg.clause("SCC 18.1").current.text, ["SCC 18.1"])
     assert o.provenance.origin == "ai" and o.blocked and o.validation.ungrounded_numbers == [21.0]
+
+
+def test_groq_rate_limit_waits_for_the_reset_the_provider_names():
+    """Free-tier keys hit 429 on every few calls; the provider must wait as told, not give up after 1-2 s."""
+    from epc_engine.llm.groq import MAX_RATE_WAIT, _seconds
+
+    class R429(FakeResp):
+        def __init__(self, headers):
+            super().__init__(429, {})
+            self.headers = headers
+    replies = [R429({"x-ratelimit-reset-tokens": "52.3s"}), R429({"retry-after": "7"}),
+               FakeResp(200, {"choices": [{"message": {"content": '{"obligations": []}'}}]})]
+    waits = []
+    p = GroqProvider("K", "m", post=lambda *a, **k: replies.pop(0), sleep=waits.append)
+    assert p.complete_json("s", "u", {}, {}) == {"obligations": []}
+    assert waits == [53.3, 8.0]
+    assert _seconds("1m4.5s") == 64.5 and _seconds("120ms") == 0.12 and _seconds("x") is None
+    replies[:] = [R429({"retry-after": "600"})] + [FakeResp(200, {"choices": [{"message": {"content": "{}"}}]})]
+    waits.clear()
+    p.complete_json("s", "u", {}, {})
+    assert waits == [MAX_RATE_WAIT]                         # capped
+
+
+def test_test_suite_never_reads_the_local_env_file(tmp_path, monkeypatch):
+    from epc_engine.llm.localconfig import load_local_env
+    assert os.environ.get("EPC_IGNORE_LOCAL_ENV") == "1" and not os.environ.get("GROQ_API_KEY")
+    assert load_local_env() == []                                   # default path ignored under tests
+    f = tmp_path / ".env"
+    f.write_text("GROQ_MODEL=m\n")
+    env = {}
+    assert load_local_env(f, env) == ["GROQ_MODEL"]                # explicit path still works
+
+
+def test_prompt_states_every_required_obligation_field():
+    """Phase 6A post-review defect: prompt v1 never named the required fields, and Groq JSON mode does not
+    enforce a schema, so the first live run failed 13/14 clauses on missing 'summary' / 'obligated_party'."""
+    from epc_engine.llm.prompts import OBLIGATION_SCHEMA, SYSTEM
+    from epc_engine.extract import ALLOWED
+    item = OBLIGATION_SCHEMA["properties"]["obligations"]["items"]
+    for f in item["required"]:
+        assert f'"{f}"' in SYSTEM, f
+    for f in ALLOWED:
+        assert f'"{f}"' in SYSTEM, f
+
+
+def test_missing_required_field_message_names_the_field(reg):
+    import json as _j
+    from epc_engine.extract import extract_clause
+    bad = _j.dumps({"obligations": [{"category": "guarantee", "obligation_type": "deadline",
+                                     "obligated_party": "Contractor", "parameters": {}, "quote": "x"}]})
+    p = GroqProvider("K", "m", post=lambda *a, **k: FakeResp(200, {"choices": [{"message": {"content": bad}}]}))
+    obs, st = extract_clause(reg.clause("SCC 4.1"), p, [])
+    assert st.status == "failed" and "missing required field 'summary'" in st.message

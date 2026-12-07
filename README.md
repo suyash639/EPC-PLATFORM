@@ -11,7 +11,7 @@ python3.11 -m venv .venv && source .venv/bin/activate      # Python 3.10+
 pip install -r requirements.txt
 python scripts/make_sample_pdfs.py                           # optional: PDFs are already in data/sample/
 streamlit run app/streamlit_app.py                           # then click "Load sample and run"
-pytest                                                       # 405 test cases / 183 functions, no network
+pytest                                                       # 412 test cases / 190 functions, no network
 python scripts/test_matrix.py                                # regenerate docs/phase6a_test_results.md
 python scripts/check_llm_config.py                           # which live keys are set (names only, never values)
 python scripts/evaluate.py --provider demo|seeded|groq|gemini # gold-set evaluation (live needs keys)
@@ -28,7 +28,7 @@ python scripts/evaluate.py --provider demo|seeded|groq|gemini # gold-set evaluat
 A live-mode error marks that clause "extraction failed". **It never falls back to demo data.** See `.env.example`.
 
 **Honesty notes**
-- The live providers are covered only by tests against mocked HTTP. They have **not** been run against the real APIs in this repo, so **live model accuracy is unverified** (`scripts/evaluate.py --provider groq` reports "NOT RUN" without keys).
+- The automated tests cover the live providers only against mocked HTTP. Groq was measured live once (openai/gpt-oss-120b, one run, temperature 0, 19 gold obligations; indicative only): obligations found 12/19, extracted items matching gold 11/21, fields 45/76, numbers 16/22, responsible party 7/11; see [`docs/eval/groq.md`](docs/eval/groq.md) and [`docs/eval/groq_failure_examples.md`](docs/eval/groq_failure_examples.md). Two earlier runs were invalid (rate limits, then a prompt defect) and are not counted. Gemini is **not measured** (no credentials). Without keys, `scripts/evaluate.py --provider groq` reports "NOT RUN".
 - Demo mode demonstrates the pipeline, not model accuracy.
 
 ## What it does
@@ -81,8 +81,8 @@ See [`docs/phase5_testing_and_failure_analysis.md`](docs/phase5_testing_and_fail
 See [`docs/phase6a_trustworthiness_hardening.md`](docs/phase6a_trustworthiness_hardening.md).
 - **Numbers (L1):** every financially significant number must sit next to its role's wording, with the right unit. On SCC 12.1 the amended 1% rate and the 10% cap are supported, and the rate cites Corrigendum No. 2. A swapped rate and cap is *contradicted*: approval is blocked and LD shows no figure.
 - **Responsible party (L2):** the party must be named by the text ("the Contractor shall", "supplied by the Owner", "recovered from the Contractor"). A wrong named party is contradicted. Where the text names nobody, which is true for 13 of the 18 sample obligations, a reviewer must confirm the party with a reason before approval. The tool never guesses.
-- Every confirmation and override is audited, tied to the value, and shown in the export.
-- Live model accuracy is still **unverified**: no keys were configured. To configure them, put the keys in a git-ignored `.env` (see `.env.example`).
+- **No override of a failed source check (D53, user decision).** A contradicted value is fixed only by editing it with supporting source evidence (clause, page, wording); validation then re-runs, and the item is approved normally only if it passes. Otherwise it stays blocked or is rejected and routed for further review. A reason never clears a contradicted value. Fields the validator could not decide (*unverified*, e.g. passive wording naming no party) are confirmed by a Contracts Manager or Legal reviewer with a reason. Every confirmation and edit is audited, tied to the value, and shown in the export.
+- Live model accuracy: Groq measured once (openai/gpt-oss-120b, one run, temperature 0, 19 gold obligations; indicative only): obligations found 12/19, extracted items matching gold 11/21, fields 45/76, numbers 16/22, responsible party 7/11 ([`docs/eval/groq.md`](docs/eval/groq.md)). In that run the model misread SCC 12.1 (LD tagged as a DLP clause, party Owner); the party check blocked it, so LD showed no figure. Gemini: **not measured** (no credentials). Keys go in a git-ignored `.env` (see `.env.example`); the test suite never reads it. Rate-limited (HTTP 429) Groq calls wait for the reset, and a run where any clause failed for provider reasons is reported as **INCOMPLETE**, not as accuracy (D54).
 - The gold set awaits independent review: [`docs/gold_set_human_review.md`](docs/gold_set_human_review.md).
 
 ## Where it fails (and how it shows it)
@@ -101,7 +101,7 @@ epc_engine/   models, ingest, segment, amend, extract, validate, risks, review, 
 app/          streamlit_app.py (6 screens)
 data/sample/  appendix_b_source.json (verbatim text), generated PDFs, demo_extractions.json, variants/
 scripts/      make_sample_pdfs.py, verify_gold.py, evaluate.py, test_matrix.py, gold_review_doc.py, check_llm_config.py
-tests/        405 test cases / 183 functions (Phase 4 suites; test_p5_*: workflow, Appendix B, adversarial,
+tests/        412 test cases / 190 functions (Phase 4 suites; test_p5_*: workflow, Appendix B, adversarial,
               hand-worked calculations, gold-set evaluation, review safety; test_p6a_grounding: L1/L2)
 docs/         phase 1–5 and 6A documents, phase5/phase6a_test_results.md (generated), gold_set_human_review.md,
               eval/ reports, screenshots/

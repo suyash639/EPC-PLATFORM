@@ -54,14 +54,17 @@ def test_app_role_is_labelled_as_simulation_not_authentication():
     assert any("not authentication" in w.value for w in at.warning)
 
 
-def test_app_override_needs_explicit_tick_and_reason():
-    """A contradicted value cannot be overridden by one click: the tick box starts unticked."""
+def test_app_contradicted_value_has_no_override_control():
+    """D53: a contradicted value shows guidance to edit or reject; there is no override box or button."""
     at = _run_sample()
     from epc_engine import review
     reg = at.session_state["reg"]
     p = dict(reg.obligation("OBL-SCC12.1-01").parameters, rate_pct=10, cap_pct=1)
-    review.edit(reg, "OBL-SCC12.1-01", "CM", "contracts_manager", {"parameters": p})
+    review.edit(reg, "OBL-SCC12.1-01", "CM", "contracts_manager", {"parameters": p}, "test")
     next(s for s in at.selectbox if s.label == "Review an obligation").set_value("OBL-SCC12.1-01").run()
-    box = next(c for c in at.checkbox if c.key == "fe_x_OBL-SCC12.1-01_rate_pct")
-    assert box.value is False
-    assert next(b for b in at.button if b.key == "fe_b_OBL-SCC12.1-01_rate_pct").disabled
+    assert not at.exception
+    assert not any((c.key or "").startswith("fe_x_") for c in at.checkbox)
+    assert not any((b.key or "").startswith("fe_b_OBL-SCC12.1-01") for b in at.button)
+    assert any("There is no override" in c.value for c in at.caption)
+    assert any(t.key == "esrc_OBL-SCC12.1-01" for t in at.text_input)      # edit asks for source evidence
+    assert not any(e.action in ("confirm_field", "override_field") for e in reg.audit)

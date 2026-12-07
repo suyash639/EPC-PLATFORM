@@ -29,7 +29,7 @@ def test_export_equals_exactly_the_approved_set(reg, seed):
             review.send_to_legal(reg, o.obligation_id, "R", "contracts_manager")
         elif act == "edit":
             approve_checked(reg, o.obligation_id, "R", role)
-            review.edit(reg, o.obligation_id, "R", role, {"summary": o.summary + " (edited)"})
+            review.edit(reg, o.obligation_id, "R", role, {"summary": o.summary + " (edited)"}, "source: clause text (test)")
     approved = {o.obligation_id for o in reg.obligations if o.review.status == "approved"}
     exported = {r["obligation_id"] for r in json.loads(store.export_json(reg))["obligations"]}
     assert exported == approved
@@ -80,7 +80,7 @@ def test_every_review_action_creates_an_audit_event(reg, demo):
 def test_multi_field_edit_audits_each_field_with_before_and_after(reg):
     o = reg.obligation("OBL-SCC9.1-02")
     n = len(reg.audit)
-    review.edit(reg, o.obligation_id, "A", "legal", {"summary": "x", "conditions": ["c"]})
+    review.edit(reg, o.obligation_id, "A", "legal", {"summary": "x", "conditions": ["c"]}, "source: clause text (test)")
     evs = reg.audit[n:]
     assert len(evs) == 2 and {e.after if isinstance(e.after, str) else tuple(e.after) for e in evs} == {"x", ("c",)}
     assert len(o.review.edits) == 2 and o.provenance.origin == "human_edit"
@@ -117,7 +117,7 @@ def test_each_blocking_flag_prevents_approval_until_fixed(reg, code):
     good = dict(o.parameters)
     p = dict(good)
     if code == "UNGROUNDED_QUOTE":
-        review.edit(reg, oid, "A", "contracts_manager", {"evidence.quote": BAD_EDITS[code]["evidence.quote"]})
+        review.edit(reg, oid, "A", "contracts_manager", {"evidence.quote": BAD_EDITS[code]["evidence.quote"]}, "source: clause text (test)")
     else:
         if code == "UNGROUNDED_NUMBER":
             p["rate_pct"] = 2
@@ -127,7 +127,7 @@ def test_each_blocking_flag_prevents_approval_until_fixed(reg, code):
             p["bonus_pct"] = 1
         elif code == "INVALID_PARAMETER":
             p["rate_pct"] = "1%"
-        review.edit(reg, oid, "A", "contracts_manager", {"parameters": p})
+        review.edit(reg, oid, "A", "contracts_manager", {"parameters": p}, "source: clause text (test)")
     assert any(f.code == code and f.blocking for f in o.flags)
     for role in ("contracts_manager", "legal"):
         with pytest.raises(review.ReviewError, match="Blocked by validation"):
@@ -136,7 +136,7 @@ def test_each_blocking_flag_prevents_approval_until_fixed(reg, code):
     fix = {"parameters": good}
     if code == "UNGROUNDED_QUOTE":
         fix = {"evidence.quote": "liquidated damages at 1% of the Contract Price for each week of delay or part thereof"}
-    review.edit(reg, oid, "A", "contracts_manager", fix)
+    review.edit(reg, oid, "A", "contracts_manager", fix, "source: clause text (test)")
     assert not o.calc_blocking_flags
     confirm_open(reg, oid, "A", "contracts_manager")      # a shorter quote may no longer name the party
     assert not o.blocked
@@ -168,7 +168,7 @@ def test_calculation_is_preview_until_all_sources_approved(reg, name):
         assert fn(reg).basis_status == "preview"
     approve_checked(reg, sources[-1], "A", "legal")
     assert fn(reg).basis_status == "approved"
-    review.edit(reg, sources[0], "A", "legal", {"summary": "edited"})   # an edit returns it to preview
+    review.edit(reg, sources[0], "A", "legal", {"summary": "edited"}, "source: clause text (test)")   # an edit returns it to preview
     assert fn(reg).basis_status == "preview"
 
 

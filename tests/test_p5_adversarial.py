@@ -148,7 +148,7 @@ def test_planned_dates_are_labelled(reg):
 def test_invalid_ld_rate_blocks_and_never_crashes(reg, value):
     """Found in Phase 5 (B2): a non-numeric rate crashed the risk engine; a negative or >100% rate passed."""
     p = dict(reg.obligation("OBL-SCC12.1-01").parameters, rate_pct=value)
-    review.edit(reg, "OBL-SCC12.1-01", "CM", "contracts_manager", {"parameters": p})
+    review.edit(reg, "OBL-SCC12.1-01", "CM", "contracts_manager", {"parameters": p}, "source: clause text (test)")
     o = reg.obligation("OBL-SCC12.1-01")
     assert o.blocked
     assert money.ld_completion(reg, 42).basis_status == "blocked"
@@ -158,7 +158,7 @@ def test_invalid_ld_rate_blocks_and_never_crashes(reg, value):
 
 def test_recovery_band_inverted_blocks(reg):
     p = dict(reg.obligation("OBL-SCC7.2-01").parameters, recovery_start_pct=80, recovery_end_pct=10)
-    review.edit(reg, "OBL-SCC7.2-01", "CM", "contracts_manager", {"parameters": p})
+    review.edit(reg, "OBL-SCC7.2-01", "CM", "contracts_manager", {"parameters": p}, "source: clause text (test)")
     assert any(f.code == "INVALID_PARAMETER" for f in reg.obligation("OBL-SCC7.2-01").flags)
     assert money.advance_schedule(reg, money.default_bills(reg)).basis_status == "blocked"
 
@@ -166,7 +166,7 @@ def test_recovery_band_inverted_blocks(reg):
 def test_hallucinated_number_gives_no_preview_figure(reg):
     """Found in Phase 5 (B1): an ungrounded 5% rate still produced a ₹10 Cr 'preview'."""
     p = dict(reg.obligation("OBL-SCC12.1-01").parameters, rate_pct=5)
-    review.edit(reg, "OBL-SCC12.1-01", "CM", "contracts_manager", {"parameters": p})
+    review.edit(reg, "OBL-SCC12.1-01", "CM", "contracts_manager", {"parameters": p}, "source: clause text (test)")
     r = money.ld_completion(reg, 42)
     assert r.value is None and r.basis_status == "blocked" and "UNGROUNDED_NUMBER" in r.notes[0]
 
@@ -253,7 +253,7 @@ def test_groq_timeout_retries_then_fails_without_fallback(reg):
         raise requests.Timeout("read timed out")
     p = GroqProvider("K", "m", timeout=5, post=post, sleep=lambda s: None)
     obs, st = extract_clause(reg.clause("SCC 4.1"), p, [])
-    assert len(calls) == 3 and calls[0] == 5                            # 3 attempts, timeout passed through
+    assert len(calls) == 6 and calls[0] == 5                            # 6 attempts, timeout passed through
     assert obs == [] and st.status == "failed" and "no demo fallback" in st.message
 
 
@@ -309,9 +309,9 @@ PERMISSION_CASES = [
     ("reject without reason", lambda r: review.reject(r, "OBL-SCC4.1-01", "CM", "contracts_manager", " ")),
     ("CM approves legal item", lambda r: review.approve(r, "OBL-SCC12.3-02", "CM", "contracts_manager")),
     ("CM rejects legal item", lambda r: review.reject(r, "OBL-SCC12.3-02", "CM", "contracts_manager", "x")),
-    ("finance edits", lambda r: review.edit(r, "OBL-SCC9.1-02", "F", "finance", {"summary": "x"})),
-    ("blank name edits", lambda r: review.edit(r, "OBL-SCC9.1-02", "", "contracts_manager", {"summary": "x"})),
-    ("edit non-editable field", lambda r: review.edit(r, "OBL-SCC9.1-02", "CM", "contracts_manager", {"category": "ld"})),
+    ("finance edits", lambda r: review.edit(r, "OBL-SCC9.1-02", "F", "finance", {"summary": "x"}, "source: clause text (test)")),
+    ("blank name edits", lambda r: review.edit(r, "OBL-SCC9.1-02", "", "contracts_manager", {"summary": "x"}, "source: clause text (test)")),
+    ("edit non-editable field", lambda r: review.edit(r, "OBL-SCC9.1-02", "CM", "contracts_manager", {"category": "ld"}, "source: clause text (test)")),
     ("finance sets interpretation", lambda r: review.set_interpretation(
         r, "OBL-SCC12.3-02", "part_period_rounding", "up", "F", "finance")),
     ("finance clears interpretation", lambda r: review.clear_interpretation(
@@ -347,7 +347,7 @@ def test_amendment_decisions_need_cm_or_legal(reg, demo):
 def test_export_excludes_every_non_approved_state(reg, demo):
     approve_checked(reg, "OBL-SCC4.1-01", "CM", "contracts_manager")                 # stays approved
     approve_checked(reg, "OBL-SCC9.1-01", "CM", "contracts_manager")
-    review.edit(reg, "OBL-SCC9.1-01", "CM", "contracts_manager", {"summary": "changed"})   # back to draft
+    review.edit(reg, "OBL-SCC9.1-01", "CM", "contracts_manager", {"summary": "changed"}, "source: clause text (test)")   # back to draft
     review.reject(reg, "OBL-SCC14.1-01", "CM", "contracts_manager", "wrong")             # rejected
     review.send_to_legal(reg, "OBL-SCC12.3-02", "CM", "contracts_manager")              # needs_legal
     ids = [r["obligation_id"] for r in json.loads(store.export_json(reg))["obligations"]]
@@ -373,7 +373,7 @@ def test_l1_swapped_rate_and_cap_is_blocked_and_never_calculated(reg):
     """Was KNOWN LIMITATION L1 in Phase 5 (swap passed every check; LD showed ₹1.00 Cr instead of ₹6.00 Cr).
     Phase 6A: each number must sit in its role's wording, so the swap is contradicted and nothing is calculated."""
     p = dict(reg.obligation("OBL-SCC12.1-01").parameters, rate_pct=10, cap_pct=1)
-    review.edit(reg, "OBL-SCC12.1-01", "CM", "contracts_manager", {"parameters": p})
+    review.edit(reg, "OBL-SCC12.1-01", "CM", "contracts_manager", {"parameters": p}, "source: clause text (test)")
     o = reg.obligation("OBL-SCC12.1-01")
     codes = {f.code for f in o.flags if f.blocking}
     assert {"FIELD_CONTRADICTED:rate_pct", "FIELD_CONTRADICTED:cap_pct"} <= codes
@@ -384,9 +384,9 @@ def test_l1_swapped_rate_and_cap_is_blocked_and_never_calculated(reg):
 def test_l2_wrong_party_is_never_silently_accepted(reg):
     """Was KNOWN LIMITATION L2. Where the text names the party, a wrong one is contradicted; where it names
     nobody (SCC 9.1 'shall be paid'), approval waits for a person to confirm. Either way it is never accepted."""
-    review.edit(reg, "OBL-SCC4.1-01", "CM", "contracts_manager", {"obligated_party": "Owner"})
+    review.edit(reg, "OBL-SCC4.1-01", "CM", "contracts_manager", {"obligated_party": "Owner"}, "source: clause text (test)")
     assert "PARTY_MISMATCH" in {f.code for f in reg.obligation("OBL-SCC4.1-01").flags if f.blocking}
-    review.edit(reg, "OBL-SCC9.1-01", "CM", "contracts_manager", {"obligated_party": "Contractor"})
+    review.edit(reg, "OBL-SCC9.1-01", "CM", "contracts_manager", {"obligated_party": "Contractor"}, "source: clause text (test)")
     o = reg.obligation("OBL-SCC9.1-01")
     assert "PARTY_UNVERIFIED" in {f.code for f in o.flags if f.blocking}
     with pytest.raises(review.ReviewError, match="Blocked"):

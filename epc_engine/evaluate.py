@@ -217,7 +217,27 @@ def evaluate(reg: ContractRegister, gold: dict | None = None, source_text: dict 
         "matches": {gid: (o.obligation_id if o else None) for gid, o in m.items()},
         "field_errors": [c for c in checks if not c["ok"]],
         "extraction_status": {x.clause_id: x.status for x in reg.extraction},
+        "extraction_failures": extraction_failures(reg),
     }
+
+
+def extraction_failures(reg: ContractRegister) -> list[dict]:
+    """Every clause whose extraction failed, split by cause.
+
+    'infrastructure' (network, HTTP, rate limit) says nothing about the model; a run with any such failure is
+    INCOMPLETE and its metrics must not be read as model accuracy. 'model_output' (invalid JSON, wrong schema)
+    is a genuine model error and counts against it.
+    """
+    out = []
+    for x in reg.extraction:
+        if x.status != "failed":
+            continue
+        msg = x.message or ""
+        cause = "infrastructure" if "Provider call failed" in msg else "model_output"
+        out.append({"clause_id": x.clause_id, "cause": cause,
+                    "message": msg.replace("Extraction failed (no data shown for this clause; no demo fallback): ",
+                                           "")[:200]})
+    return out
 
 
 def to_markdown(res: dict, title: str, caveat: str) -> str:
@@ -238,6 +258,12 @@ def to_markdown(res: dict, title: str, caveat: str) -> str:
              f"scored fields, one document set.** This is far too small to establish production-grade accuracy; "
              f"one error moves a rate by several points.", "", f"Mode: `{res['mode']}`", "",
              "| Metric | Result | Rate |", "|---|---|---|"]
+    fails = res.get("extraction_failures", [])
+    infra = [f for f in fails if f["cause"] == "infrastructure"]
+    if infra:
+        lines[2:2] = [f"> **INCOMPLETE RUN: {len(infra)} of {len(res.get('extraction_status', {}))} clauses failed for "
+                      f"provider reasons (network, HTTP or rate limit), not because of the model. The metrics below "
+                      f"are NOT a measurement of model accuracy.**", ""]
     lines += [f"| {n} | {r['correct']} / {r['total']} | {pct(r)} |" for n, r in rows]
     u = res["unsupported_rate"]
     lines.append(f"| Unsupported statement rate (lower is better) | {u['count']} / {u['total']} | {pct(u)} |")
@@ -259,6 +285,13 @@ def to_markdown(res: dict, title: str, caveat: str) -> str:
               f"{', '.join(x['gid'] + ' ' + x['clause_id'] for x in res['missing_obligations']) or 'none'}",
               f"- Possible omissions flagged in the app (R17): "
               f"{', '.join(sorted({x['clause_id'] for x in res['possible_omissions_flagged_in_app']})) or 'none'}"]
+    st = res.get("extraction_status", {})
+    if st:
+        lines += ["", "Extraction status per clause (failed clauses show no data; there is never a demo fallback):", "",
+                  "| Clause | Status | Cause | Detail |", "|---|---|---|---|"]
+        byc = {f["clause_id"]: f for f in fails}
+        lines += [f"| {c} | {v} | {byc.get(c, {}).get('cause', '')} | {byc.get(c, {}).get('message', '')} |"
+                  for c, v in st.items()]
     if res["field_errors"]:
         lines += ["", "Individual failures (every wrong field):", "", "| Gold | Field | Expected | Got |", "|---|---|---|---|"]
         lines += [f"| {e['gid']} | {e['field']} | {e['expected']} | {str(e['got'])[:60]} |" for e in res["field_errors"]]

@@ -56,7 +56,7 @@ def build_obligations(clause: Clause, raw: dict, provider, amendments: list[Amen
                               char_start=pos if pos >= 0 else None),
             amendment_evidence=amend_ev,
             provenance=Provenance(origin="ai" if provider.is_live else "demo_reference",
-                                  provider=provider.name, model=provider.model, prompt_version=PROMPT_VERSION),
+                                  provider=provider.name, model=provider.model, prompt_version=getattr(provider, "prompt_version", "") or PROMPT_VERSION),
             consumers=item.get("consumers") or [])
         out.append(ob)
     return out
@@ -78,7 +78,11 @@ def extract_clause(clause: Clause, provider, amendments: list[Amendment]
         except NotAvailableInDemo as exc:
             return [], ExtractionStatus(clause_id=clause.clause_id, clause_version=ver.version,
                                         status="not_available_in_demo", message=str(exc))
-        except (ValidationError, ValueError, KeyError, TypeError) as exc:
+        except KeyError as exc:
+            last_err = f"Output did not match the schema: missing required field {exc}"
+            user = (user_prompt(clause.clause_id, clause.title, ver.text) +
+                    f"\n\nYour previous answer was invalid: {last_err}\nReturn corrected JSON only.")
+        except (ValidationError, ValueError, TypeError) as exc:
             last_err = f"Output did not match the schema: {str(exc)[:300]}"
             user = (user_prompt(clause.clause_id, clause.title, ver.text) +
                     f"\n\nYour previous answer was invalid: {last_err}\nReturn corrected JSON only.")

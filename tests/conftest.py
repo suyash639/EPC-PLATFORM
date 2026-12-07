@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -6,6 +7,11 @@ import pytest
 from epc_engine.ingest import document_from_pages, load_pdf
 from epc_engine.llm.demo import DemoProvider
 from epc_engine.pipeline import SAMPLE_FILES, build_register
+
+# Tests must never read the developer's real .env (it may hold live keys): see llm/localconfig.py.
+os.environ["EPC_IGNORE_LOCAL_ENV"] = "1"
+for _k in ("LLM_PROVIDER", "GROQ_API_KEY", "GROQ_MODEL", "GEMINI_API_KEY", "GEMINI_MODEL"):
+    os.environ.pop(_k, None)
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "data" / "sample"
@@ -45,7 +51,7 @@ def contract_doc(clause_ids=None):
 # ---------------------------------------------------------------- Phase 6A review step
 def confirm_open(reg, oid, reviewer="Test Reviewer", role=None):
     """Do what a reviewer now must do before approving: confirm each field the validator could not settle
-    from the text (status 'unverified'). Contradicted fields are NOT touched: they need an edit or override."""
+    from the text (status 'unverified'). Contradicted fields are NOT touched: they need an edit that passes validation, or a rejection (D53)."""
     from epc_engine import review
     o = reg.obligation(oid)
     if role not in ("contracts_manager", "legal"):

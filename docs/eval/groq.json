@@ -1,6 +1,582 @@
 {
- "provider": "groq",
- "status": "not_run",
- "reason": "LLM_PROVIDER=groq but GROQ_API_KEY, GROQ_MODEL not set. Live mode cannot run; it will NOT fall back to demo mode. Set the variables or choose demo explicitly.",
- "at": "2026-12-07T18:21:31+00:00"
+ "mode": "LIVE: groq / openai/gpt-oss-120b (AI drafts; every item needs human approval)",
+ "clause_extraction": {
+  "correct": 14,
+  "total": 14,
+  "rate": 1.0,
+  "extra_clauses": [],
+  "rows": [
+   {
+    "clause_id": "SCC 1.4",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 4.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 7.2",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 9.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 12.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 12.3",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 14.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 14.2",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 16.2",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 18.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 19.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 22.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 25.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 26.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   }
+  ]
+ },
+ "obligation_recall": {
+  "correct": 12,
+  "total": 19,
+  "rate": 0.6316
+ },
+ "obligation_precision": {
+  "correct": 11,
+  "total": 21,
+  "rate": 0.5238,
+  "unmatched_extracted": [
+   "OBL-SCC1.4-02",
+   "OBL-SCC4.1-02",
+   "OBL-SCC9.1-01",
+   "OBL-SCC12.1-01",
+   "OBL-SCC14.1-01",
+   "OBL-SCC14.2-01",
+   "OBL-SCC16.2-01",
+   "OBL-SCC16.2-03",
+   "OBL-SCC19.1-02",
+   "OBL-SCC26.1-02"
+  ]
+ },
+ "field_accuracy": {
+  "correct": 45,
+  "total": 76,
+  "rate": 0.5921
+ },
+ "numeric_accuracy": {
+  "correct": 16,
+  "total": 22,
+  "rate": 0.7273
+ },
+ "unsupported_rate": {
+  "count": 3,
+  "total": 21,
+  "rate": 0.1429,
+  "ids": [
+   "OBL-SCC12.1-01",
+   "OBL-SCC19.1-01",
+   "OBL-SCC26.1-02"
+  ]
+ },
+ "amendment_recall": {
+  "correct": 1,
+  "total": 1,
+  "rate": 1.0
+ },
+ "amendment_precision": {
+  "correct": 1,
+  "total": 1,
+  "rate": 1.0
+ },
+ "false_amendments": [],
+ "clauses_with_new_versions": [
+  "SCC 12.1"
+ ],
+ "issue_detection": {
+  "correct": 4,
+  "total": 8,
+  "rate": 0.5,
+  "rows": [
+   {
+    "id": "I1",
+    "what": "SCC 12.1 financial term amended by Corrigendum No. 2",
+    "detected": false
+   },
+   {
+    "id": "I2",
+    "what": "SCC 12.3 x SCC 26.1 interaction routed to Legal",
+    "detected": false
+   },
+   {
+    "id": "I3",
+    "what": "Annexure P-3 not in the document set",
+    "detected": true
+   },
+   {
+    "id": "I4",
+    "what": "SCC 12.3 part-week counting not stated",
+    "detected": true
+   },
+   {
+    "id": "I5",
+    "what": "SCC 7.2 recovery method not stated",
+    "detected": false
+   },
+   {
+    "id": "I6",
+    "what": "Possible missing Corrigendum No. 1",
+    "detected": true
+   },
+   {
+    "id": "I7",
+    "what": "Claim notice 14 days with deemed-waiver consequence (time bar)",
+    "detected": true
+   },
+   {
+    "id": "I8",
+    "what": "Set-off across other contracts",
+    "detected": false
+   }
+  ]
+ },
+ "party_accuracy": {
+  "correct": 7,
+  "total": 11,
+  "rate": 0.6364
+ },
+ "missing_obligations": [
+  {
+   "gid": "G02",
+   "clause_id": "SCC 1.4",
+   "anchor": "handed over to the Contractor progressively"
+  },
+  {
+   "gid": "G03",
+   "clause_id": "SCC 4.1",
+   "anchor": "Within 21 days of the LOA"
+  },
+  {
+   "gid": "G06",
+   "clause_id": "SCC 9.1",
+   "anchor": "paid within 30 days of certification by the Engineer-in-Charge"
+  },
+  {
+   "gid": "G08",
+   "clause_id": "SCC 12.1",
+   "anchor": "1% of the Contract Price for each week"
+  },
+  {
+   "gid": "G11",
+   "clause_id": "SCC 14.1",
+   "anchor": "The Contract Price is firm"
+  },
+  {
+   "gid": "G12",
+   "clause_id": "SCC 14.2",
+   "anchor": "using the formula at Annexure P-3"
+  },
+  {
+   "gid": "G18",
+   "clause_id": "SCC 25.1",
+   "anchor": "any other contract with the Owner"
+  }
+ ],
+ "possible_omissions_flagged_in_app": [
+  {
+   "clause_id": "SCC 12.3",
+   "sentence": "The ceiling in SCC 12.1 shall not apply to this clause."
+  },
+  {
+   "clause_id": "SCC 25.1",
+   "sentence": "The Owner may recover any sum due from the Contractor under this Contract from any amount payable to the Contractor under this or any other contract with the Owner."
+  }
+ ],
+ "validator_verdicts": {
+  "field:contradicted": 1,
+  "field:supported": 23,
+  "party:contradicted": 2,
+  "party:supported": 6,
+  "party:unverified": 13
+ },
+ "held_for_review": [
+  "OBL-SCC1.4-01",
+  "OBL-SCC1.4-02",
+  "OBL-SCC12.1-01",
+  "OBL-SCC12.3-01",
+  "OBL-SCC12.3-02",
+  "OBL-SCC14.1-01",
+  "OBL-SCC14.2-01",
+  "OBL-SCC18.1-01",
+  "OBL-SCC19.1-01",
+  "OBL-SCC19.1-02",
+  "OBL-SCC22.1-01",
+  "OBL-SCC26.1-02",
+  "OBL-SCC7.2-01",
+  "OBL-SCC9.1-01",
+  "OBL-SCC9.1-02"
+ ],
+ "blocked_from_calculation": [
+  "OBL-SCC12.1-01",
+  "OBL-SCC19.1-01",
+  "OBL-SCC26.1-02",
+  "OBL-SCC9.1-01"
+ ],
+ "calc_from_this_extraction": {
+  "what": "SCC 12.1 LD for 42 days on CP Rs 100 Cr",
+  "expected_by_hand": 6.0,
+  "status": "missing",
+  "value": null,
+  "correct": false
+ },
+ "sample_size": {
+  "clauses": 14,
+  "obligations": 19,
+  "scored_fields": 76
+ },
+ "matches": {
+  "G01": "OBL-SCC1.4-01",
+  "G02": null,
+  "G03": null,
+  "G04": "OBL-SCC4.1-01",
+  "G05": "OBL-SCC7.2-01",
+  "G06": null,
+  "G07": "OBL-SCC9.1-02",
+  "G08": null,
+  "G09": "OBL-SCC12.3-01",
+  "G10": "OBL-SCC12.3-02",
+  "G11": null,
+  "G12": null,
+  "G13": "OBL-SCC16.2-02",
+  "G14": "OBL-SCC16.2-02",
+  "G15": "OBL-SCC18.1-01",
+  "G16": "OBL-SCC19.1-01",
+  "G17": "OBL-SCC22.1-01",
+  "G18": null,
+  "G19": "OBL-SCC26.1-01"
+ },
+ "field_errors": [
+  {
+   "gid": "G02",
+   "field": "obligated_party",
+   "kind": "text",
+   "expected": "Owner",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G02",
+   "field": "quote",
+   "kind": "text",
+   "expected": "progressively",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G03",
+   "field": "obligated_party",
+   "kind": "text",
+   "expected": "Contractor",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G03",
+   "field": "offset_value",
+   "kind": "number",
+   "expected": 21,
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G03",
+   "field": "offset_unit",
+   "kind": "text",
+   "expected": "day",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G03",
+   "field": "from_event",
+   "kind": "text",
+   "expected": "LOA",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G04",
+   "field": "amount_basis",
+   "kind": "text",
+   "expected": "contract_price",
+   "got": "Contract Price",
+   "ok": false
+  },
+  {
+   "gid": "G05",
+   "field": "security",
+   "kind": "text",
+   "expected": "bank guarantee",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G05",
+   "field": "recovery_method",
+   "kind": "text",
+   "expected": "not_stated",
+   "got": "recovered from running bills",
+   "ok": false
+  },
+  {
+   "gid": "G06",
+   "field": "obligated_party",
+   "kind": "text",
+   "expected": "Owner",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G06",
+   "field": "offset_value",
+   "kind": "number",
+   "expected": 30,
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G06",
+   "field": "offset_unit",
+   "kind": "text",
+   "expected": "day",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G06",
+   "field": "from_event",
+   "kind": "text",
+   "expected": "certification",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G08",
+   "field": "obligated_party",
+   "kind": "text",
+   "expected": "Contractor",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G08",
+   "field": "rate_pct",
+   "kind": "number",
+   "expected": 1,
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G08",
+   "field": "cap_pct",
+   "kind": "number",
+   "expected": 10,
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G08",
+   "field": "part_period_rounding",
+   "kind": "text",
+   "expected": "up",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G08",
+   "field": "period",
+   "kind": "text",
+   "expected": "week",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G08",
+   "field": "rate_basis",
+   "kind": "text",
+   "expected": "contract_price",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G11",
+   "field": "price_basis",
+   "kind": "text",
+   "expected": "firm",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G12",
+   "field": "formula_ref",
+   "kind": "text",
+   "expected": "Annexure P-3",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G12",
+   "field": "scope",
+   "kind": "text",
+   "expected": "steel plates",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G12",
+   "field": "condition",
+   "kind": "text",
+   "expected": "solely attributable to the Owner",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G12",
+   "field": "rel overrides SCC 14.1",
+   "kind": "text",
+   "expected": true,
+   "got": [],
+   "ok": false
+  },
+  {
+   "gid": "G16",
+   "field": "rate_basis",
+   "kind": "text",
+   "expected": "rates",
+   "got": "not_stated",
+   "ok": false
+  },
+  {
+   "gid": "G16",
+   "field": "eot_allowed",
+   "kind": "text",
+   "expected": false,
+   "got": "not_stated",
+   "ok": false
+  },
+  {
+   "gid": "G17",
+   "field": "options[12]",
+   "kind": "number",
+   "expected": 12,
+   "got": [],
+   "ok": false
+  },
+  {
+   "gid": "G17",
+   "field": "options[18]",
+   "kind": "number",
+   "expected": 18,
+   "got": [],
+   "ok": false
+  },
+  {
+   "gid": "G17",
+   "field": "combine",
+   "kind": "text",
+   "expected": "later_of",
+   "got": "whichever ends later",
+   "ok": false
+  },
+  {
+   "gid": "G18",
+   "field": "scope",
+   "kind": "text",
+   "expected": "other contract",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G19",
+   "field": "excluded_losses",
+   "kind": "text",
+   "expected": "consequential",
+   "got": null,
+   "ok": false
+  }
+ ],
+ "extraction_status": {
+  "SCC 1.4": "ok",
+  "SCC 4.1": "ok",
+  "SCC 7.2": "ok",
+  "SCC 9.1": "ok",
+  "SCC 12.1": "ok",
+  "SCC 12.3": "ok",
+  "SCC 14.1": "ok",
+  "SCC 14.2": "ok",
+  "SCC 16.2": "ok",
+  "SCC 18.1": "ok",
+  "SCC 19.1": "ok",
+  "SCC 22.1": "ok",
+  "SCC 25.1": "no_obligations",
+  "SCC 26.1": "ok"
+ },
+ "extraction_failures": [],
+ "at": "2026-12-07T18:56:23+00:00",
+ "caveat": "LIVE MODEL ACCURACY on 14 fictional clauses and 19 gold obligations. One run, temperature 0, against a gold set whose human sign-off is PENDING. Far too small to establish production-grade accuracy: indicative only."
 }

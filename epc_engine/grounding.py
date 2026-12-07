@@ -21,7 +21,7 @@ which is never treated as proof. Passive wording with no agent names nobody.
 Outcomes (FieldEvidence.status) and what they do to approval are set in validate.py:
   supported    -> nothing to do
   unverified   -> blocking until a reviewer confirms (FIELD_UNVERIFIED / PARTY_UNVERIFIED)
-  contradicted -> blocking until edited, rejected, or overridden with a recorded reason
+  contradicted -> blocking until edited (validation must then pass) or rejected; no override (D53)
                   (FIELD_CONTRADICTED / PARTY_MISMATCH)
 """
 from __future__ import annotations

@@ -17,6 +17,39 @@ def _retryable(exc: Exception) -> bool:
     return isinstance(exc, (requests.ConnectionError, requests.Timeout))
 
 
+MAX_RATE_WAIT = 90.0      # seconds; never wait longer than this for one rate-limit reset
+
+
+def _seconds(v: str) -> Optional[float]:
+    """Parse '52.3s', '1m4.5s', '120ms' or a plain number of seconds (Retry-After)."""
+    import re
+    v = (v or "").strip()
+    if not v:
+        return None
+    try:
+        return float(v)
+    except ValueError:
+        pass
+    m = re.fullmatch(r"(?:(\d+)m(?!s))?(?:([\d.]+)s)?(?:([\d.]+)ms)?", v)
+    if not m or not any(m.groups()):
+        return None
+    mins, secs, ms = m.groups()
+    return int(mins or 0) * 60 + float(secs or 0) + float(ms or 0) / 1000
+
+
+def _rate_limit_wait(exc: Exception) -> Optional[float]:
+    """On HTTP 429, wait as long as Groq says (Retry-After or token reset), capped at MAX_RATE_WAIT."""
+    if not (isinstance(exc, requests.HTTPError) and exc.response is not None
+            and exc.response.status_code == 429):
+        return None
+    h = getattr(exc.response, "headers", None) or {}
+    for k in ("retry-after", "x-ratelimit-reset-tokens", "x-ratelimit-reset-requests"):
+        w = _seconds(h.get(k, ""))
+        if w is not None:
+            return min(w + 1.0, MAX_RATE_WAIT)
+    return None
+
+
 class GroqProvider:
     name = "groq"
     is_live = True
@@ -40,7 +73,7 @@ class GroqProvider:
 
     def complete_json(self, system: str, user: str, schema: dict, meta: dict) -> dict:
         body = self.build_request(system, user)
-        kw = {"retry_on": _retryable}
+        kw = {"retry_on": _retryable, "delay_for": _rate_limit_wait, "attempts": 6}
         if self._sleep:
             kw["sleep"] = self._sleep
         data = with_retries(lambda: self._call(body), **kw)

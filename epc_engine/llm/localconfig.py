@@ -22,6 +22,8 @@ ALLOWED = ("LLM_PROVIDER", "GROQ_API_KEY", "GROQ_MODEL", "GEMINI_API_KEY", "GEMI
 def load_local_env(path: Optional[Path] = None, env: Optional[MutableMapping[str, str]] = None) -> list[str]:
     """Copy allowed, non-empty settings from the local file into env (without overriding). Returns names."""
     env = os.environ if env is None else env
+    if path is None and os.environ.get("EPC_IGNORE_LOCAL_ENV") == "1":
+        return []                       # set by the test suite: tests never see real local keys
     path = Path(path) if path else DEFAULT_PATH
     if not path.is_file():
         return []

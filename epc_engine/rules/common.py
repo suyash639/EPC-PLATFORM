@@ -42,7 +42,7 @@ def notes_for(obs: list[Optional[Obligation]]) -> list[str]:
             out.append(f"{o.obligation_id} cannot be approved yet: "
                        + ", ".join(f.code for f in o.flags if f.blocking) + ".")
         for e in o.field_evidence:
-            if e.decision is not None:
+            if e.decision is not None and e.decision.action == "confirmed" and e.status == "unverified":
                 out.append(f"{o.obligation_id}: '{e.field}' was {e.status} by the validator and "
                            f"{e.decision.action} by {e.decision.reviewer} ({e.decision.role}).")
     return out

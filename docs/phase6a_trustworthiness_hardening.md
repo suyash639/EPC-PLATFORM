@@ -2,6 +2,8 @@
 
 **Status (2026-12-07):** implemented and tested. Awaiting your review. No new product capability has been started.
 
+**Updated 2026-12-08 after your review:** the reviewer override of a contradicted value was removed (D53, your decision). See section 11 for every post-review change.
+
 This is still a **tested assignment MVP, not production software**. Section 9 lists what remains open.
 
 ## 0. Summary
@@ -12,8 +14,8 @@ This is still a **tested assignment MVP, not production software**. Section 9 li
 | Does the correct amended rate still flow through? | **Yes.** In the real pipeline from the PDFs, 1% and 10% are `supported`. The rate's evidence cites "words from Corrigendum No. 2 (corrigendum_2 p.1)". LD for 42 days is ₹6.00 Cr as a preview, and ₹6.00 Cr with an approved basis after approval (`test_l1_1_…`). |
 | Can a wrong responsible party be accepted? | **Not silently.** Where the text names the party, a wrong one is `contradicted` (PARTY_MISMATCH). Where it names nobody, approval waits for a person to confirm, with a reason (PARTY_UNVERIFIED). |
 | How often does the sample text name the party? | **5 of 18 obligations.** The other 13 need a reviewer's confirmation. This is the honest cost of "never silently guess". |
-| Tests | **405 test cases from 183 unique test functions, all passing** (generated: [`phase6a_test_results.md`](phase6a_test_results.md)). New in 6A: 28 functions / 46 cases in `tests/test_p6a_grounding.py`, plus updated UI, workflow, validation and evaluation tests. |
-| Live model accuracy | **Not run: unverified.** No keys were configured on this machine (`scripts/check_llm_config.py`: all "not set"). No numbers are reported. |
+| Tests | **412 test cases from 190 unique test functions, all passing** (run 2026-12-08; generated: [`phase6a_test_results.md`](phase6a_test_results.md)). New in 6A: 30 functions / 48 cases in `tests/test_p6a_grounding.py`, plus updated UI, workflow, validation, provider and evaluation tests. |
+| Live model accuracy | **Groq:** measured once (openai/gpt-oss-120b, one run, temperature 0, 19 gold obligations; indicative only): obligations found 12/19, extracted items matching gold 11/21, fields 45/76, numbers 16/22, responsible party 7/11. See [`eval/groq.md`](eval/groq.md) and [`eval/groq_failure_examples.md`](eval/groq_failure_examples.md); two earlier runs were invalid (section 11). **Gemini: NOT MEASURED** (no credentials). |
 | Gold set | Review pack written ([`gold_set_human_review.md`](gold_set_human_review.md)). Sign-off is **PENDING**. No expected value was changed. |
 
 ## 1. What was built
@@ -31,7 +33,7 @@ Every obligation now carries `field_evidence` (in `epc_engine/models.py`). There
 | Status | `supported` / `not_stated` / `unverified` / `contradicted` / `not_found` |
 | Reason | "1 is next to "for each week", which marks the LD rate per period" |
 | Party evidence: action, object | "shall furnish", "a Performance Bank Guarantee for 10% …" |
-| Reviewer decision | confirmed or overridden, by whom, role, time and reason |
+| Reviewer decision | confirmed (unverified fields only), by whom, role, time and reason. There is no override (D53) |
 
 These records are shown in the register screen, saved with the register, carried across rebuilds, and included in the JSON and CSV export.
 
@@ -74,15 +76,17 @@ The check compares the claimed party with these statements:
 | Status | Approval | Calculations | How it clears |
 |---|---|---|---|
 | supported | allowed | allowed | — |
-| unverified (number) | blocked | **blocked (no figure)** | the reviewer confirms with a reason, or edits |
+| unverified (number) | blocked | **blocked (no figure)** | a Contracts Manager or Legal reviewer confirms with a reason (human review: the validator could not decide), or edits |
 | unverified (party only) | blocked | **labelled preview only** (D49) | the reviewer confirms with a reason, or edits the party |
-| contradicted | blocked | **blocked (no figure)** | edit or reject. An override is possible only with an explicit flag (an unticked box in the UI) and a reason; it shows as `…_OVERRIDDEN` in the register, the calculation notes and the export |
+| contradicted | blocked | **blocked (no figure)** | **No override (D53).** (1) The reviewer edits the value or obligation; (2) gives supporting source evidence (clause, page, wording), which `review.edit` requires for any change to a value, quote or party; (3) grounding validation re-runs; (4) if it passes, normal approval; (5) if it still fails, the item stays blocked or is rejected and routed for further review. A reason never clears a failed source check |
 
 Further rules:
 
 - A decision is tied to the value, so editing the field voids it.
 - Decisions need a name and the Contracts Manager or Legal role. Legal-flagged items need Legal.
-- Every decision is an audit event (`confirm_field` / `override_field`) recording before and after.
+- Every decision is an audit event (`confirm_field`, or `edit` with the supporting source evidence as its comment) recording before and after.
+- An override recorded before D53 (in a saved register) is ignored: the field stays blocking and the flag says "overrides were withdrawn (D53)". The codes FIELD_OVERRIDDEN / PARTY_OVERRIDDEN no longer exist.
+- An exceptional override, if ever needed, would be a separate governance feature (real authentication, a second independent approver, a separate audit trail). It is **not implemented** and out of MVP scope (DECISIONS.md).
 
 ### 1.5 Supporting changes
 
@@ -132,8 +136,8 @@ All are in `tests/test_p6a_grounding.py`. Expected results were read off the wor
 |---|---|
 | Failed or ungrounded evidence cannot feed calculations | `calc_blocking_flags` covers every blocking flag except an unconfirmed party; tests in §2; screenshot 15 |
 | Ambiguous amendments cannot silently alter approved obligations | Unchanged from Phase 5 and re-run: duplicate-clause and conflicting amendments are not applied, and approvals reset when the clause text changes (`test_p5_adversarial`, `test_pipeline_e2e`) |
-| Legal interpretations never pre-selected | SCC 12.3 rounding radio has `index=None` (Phase 5 U1, re-tested); the new override tick box starts unticked (`test_app_override_needs_explicit_tick_and_reason`) |
-| Rejections and overrides audited | `reject` (Phase 5), and new `confirm_field` / `override_field` events with before/after and reason (`test_confirm_requires_…`, `test_override_is_explicit_…`) |
+| Legal interpretations never pre-selected | SCC 12.3 rounding radio has `index=None` (Phase 5 U1, re-tested); a contradicted value has no override control at all, only edit-with-evidence or reject (`test_app_contradicted_value_has_no_override_control`, D53) |
+| Rejections, confirmations and corrections audited; no override | `reject` (Phase 5); `confirm_field` with before/after and reason (`test_confirm_requires_…`); edits need supporting source evidence and re-validate (`test_d53_edit_with_source_evidence_revalidates_then_normal_approval`); a reason cannot clear a contradicted field (`test_d53_contradicted_value_cannot_be_overridden_by_a_reason`); old overrides are ignored (`test_d53_override_saved_before_the_policy_change_is_ignored`) |
 | Typed roles are a simulation, not authentication | sidebar warning (`test_app_role_is_labelled_as_simulation_not_authentication`; screenshots 12 and 13) |
 | No calculation presented as an approved liability | label "illustrative exposure, not an approved liability"; every ₹ result carries assumption A1 (`test_approved_calculation_is_not_labelled_a_liability`, `test_l1_1_…`) |
 
@@ -141,7 +145,7 @@ All are in `tests/test_p6a_grounding.py`. Expected results were read off the wor
 
 | Id | Original issue | Root cause | Fix | Regression test | Remaining limitation |
 |---|---|---|---|---|---|
-| **L1** | Swapped SCC 12.1 rate and cap passed validation. LD for 42 days showed ₹1.00 Cr instead of ₹6.00 Cr (confirmed on commit 7bdb8a0) | Grounding tested membership: "is 10 anywhere in the clause?" | Role binding by unit plus the nearest role wording; qualifier, pairing and omission checks; field evidence; calculation blocked | `test_l1_*` (17 functions), `test_l1_swapped_rate_and_cap_is_blocked_and_never_calculated` | Depends on the cue vocabulary (A22). Unusual drafting gives `unverified` (safe) or, rarely, a false `contradicted` that needs an override. A cue sitting nearer to the wrong number in a very unusual sentence could still mislead; not observed in tests |
+| **L1** | Swapped SCC 12.1 rate and cap passed validation. LD for 42 days showed ₹1.00 Cr instead of ₹6.00 Cr (confirmed on commit 7bdb8a0) | Grounding tested membership: "is 10 anywhere in the clause?" | Role binding by unit plus the nearest role wording; qualifier, pairing and omission checks; field evidence; calculation blocked | `test_l1_*` (16 functions, incl. `test_l1_swapped_rate_and_cap_is_blocked_and_never_calculated`) | Depends on the cue vocabulary (A22). Unusual drafting gives `unverified` (safe) or, rarely, a false `contradicted`. Since D53 there is no override for that case: the item stays blocked (or is rejected and routed for further review) until an edit passes validation. A cue sitting nearer to the wrong number in a very unusual sentence could still mislead; not observed in tests |
 | **L2** | A wrong party passed validation | The party was never compared with the text | Statement analysis (duty / bears / right / recipient / both / none); PARTY_MISMATCH and PARTY_UNVERIFIED; party editable | `test_l2_*` (6 functions, 18 cases), `test_l2_wrong_party_is_never_silently_accepted` | Contradiction is detectable only where the text names a party: 5 of 18 sample obligations. The other 13 rely on a reviewer's confirmation |
 | L3 (partial) | An omitted obligation was invisible inside the app | Nothing to validate | R17: sentence with duty wording not quoted by any obligation | `test_app_handles_every_seeded_error_without_the_gold_set` | Heuristic: a sentence quoted by the wrong obligation still counts as covered; duties without modal verbs are not flagged |
 | B12 | "The Owner or the Contractor shall …" was read as the Contractor | The active-voice pattern matched "the Contractor shall" inside an either/or phrase | Parties inside an either/or phrase become ambiguous | `test_l2_passive_missing_and_ambiguous_parties[…Owner or the Contractor…]` | Other coordinations ("jointly", "each of") are not in the list |
@@ -169,7 +173,7 @@ Generated by `python scripts/evaluate.py --provider demo|seeded|live`; reports a
 
 | | Demo (pipeline validation) | Seeded errors (7 injected) | Groq | Gemini |
 |---|---|---|---|---|
-| Obligation recall / precision | 19/19 · 18/18 | 18/19 · 17/17 | **NOT RUN** | **NOT RUN** |
+| Obligation recall / precision | 19/19 · 18/18 | 18/19 · 17/17 | 12/19 · 11/21 (fields 45/76, numbers 16/22, party 7/11; SCC 12.1 LD misread and blocked, LD 42 days: no figure) | **NOT MEASURED** (no credentials) |
 | Field accuracy | 76/76 | 64/76 | — | — |
 | Numerical accuracy | 22/22 | 18/22 | — | — |
 | Party accuracy (11 gold items with a party) | 11/11 | 8/11 | — | — |
@@ -203,8 +207,8 @@ Generated by `python scripts/evaluate.py --provider demo|seeded|live`; reports a
 
 | # | Criterion | Result |
 |---|---|---|
-| 1 | Complete existing suite | 405 test cases / 183 functions, **all pass** (`phase6a_test_results.md`, generated from JUnit XML) |
-| 2 | Dedicated L1 and L2 tests | `tests/test_p6a_grounding.py`: 28 functions / 46 cases, pass |
+| 1 | Complete existing suite | 412 test cases / 190 functions, **all pass** (re-run 2026-12-08) (`phase6a_test_results.md`, generated from JUnit XML) |
+| 2 | Dedicated L1 and L2 tests | `tests/test_p6a_grounding.py`: 30 functions / 48 cases, pass |
 | 3 | All 13 adversarial scenarios | `tests/test_p5_adversarial.py`: 35 functions / 61 cases, pass |
 | 4 | All 27 hand-calculation checks | `tests/test_p5_hand_calcs.py`: 27/27 pass, expected values unchanged |
 | 5 | Full PDF-to-export workflow | `tests/test_p5_workflow.py` (4/4) and `test_l1_1_…` (correct values from the PDFs through to an approved ₹6.00 Cr) |
@@ -218,7 +222,8 @@ Generated by `python scripts/evaluate.py --provider demo|seeded|live`; reports a
 |---|---|
 | ![](screenshots/12_6a_party_unverified_confirm_disabled.png) `12_6a_party_unverified_confirm_disabled.png` | SCC 1.4: offset 18 `supported`; party `unverified` (passive wording); Confirm disabled until a reason is typed; Approve disabled with the reason |
 | ![](screenshots/13_6a_party_confirmed_approve_enabled.png) `13_6a_party_confirmed_approve_enabled.png` | After confirming: PARTY_CONFIRMED with reviewer, role, timestamp and reason; Approve enabled |
-| ![](screenshots/14_6a_swapped_rate_cap_contradicted.png) `14_6a_swapped_rate_cap_contradicted.png` | SCC 12.1 edited to rate 10 / cap 1: both `contradicted` with the reason; override needs an unticked box plus a reason |
+| ![](screenshots/14_6a_swapped_rate_cap_contradicted.png) `14_6a_swapped_rate_cap_contradicted.png` | **Superseded by 16 (D53).** Kept for the record: shows the old override tick box, which no longer exists |
+| ![](screenshots/16_d53_contradicted_no_override.png) `16_d53_contradicted_no_override.png` | Current code (D53): SCC 12.1 edited to rate 10 / cap 1, both `contradicted`; guidance "Fix it with Edit below (say where the source supports the new value; validation re-runs and must pass) or Reject the obligation. There is no override."; FIELD_CONTRADICTED flags say "Edit the value with the supporting clause text, or reject."; Approve disabled |
 | ![](screenshots/15_6a_ld_blocked_no_figure.png) `15_6a_ld_blocked_no_figure.png` | LD for delay to completion: "—", blocked, naming both flags; SCC 12.3 still shows both readings |
 
 The earlier screenshots 01–11 are unchanged in behaviour except as follows:
@@ -226,15 +231,15 @@ The earlier screenshots 01–11 are unchanged in behaviour except as follows:
 - **04:** Approve is now also disabled because the party is unconfirmed.
 - **05:** the "approved" basis label has new wording.
 
-Both are re-documented by screenshots 12–15.
+Both are re-documented by screenshots 12–16.
 
 ## 9. Remaining limitations (not hidden)
 
-1. **Live model accuracy is unmeasured.** No keys were available. A live extraction will often use wording the cue table does not cover; the expected effect is more `unverified` fields (more review), not wrong figures. That expectation is itself untested.
+1. **Live model accuracy:** Groq measured once (openai/gpt-oss-120b, one run, temperature 0, 19 gold obligations; indicative only): obligations found 12/19, extracted items matching gold 11/21, fields 45/76, numbers 16/22, responsible party 7/11: one run on 19 items is far too small to establish accuracy. Gemini is NOT MEASURED (no credentials). A live extraction will often use wording the cue table does not cover; the expected effect is more `unverified` fields (more review), not wrong figures. That expectation is itself untested.
 2. **The cue vocabulary is finite (A22).** It covers common Indian EPC drafting for these parameter types. Other drafting styles, tables, schedules and numbers written as words ("ten per cent") are not parsed; they show as `not_found` or `unverified`.
 3. **Party contradiction depends on the text naming a party.** In the sample that is 5 of 18. For the rest, safety rests on a reviewer confirming with a reason, a step that can be rubber-stamped. Typed roles are not authentication (A14), so a confirmation is not attributable to a verified person.
 4. **Inference is shown, not used (A21).** The tool will not infer the Contractor from "the Owner may …"; the reviewer must.
-5. **The override exists.** A reviewer can override a contradicted field with a reason. This is necessary for validator mistakes, but it is a route by which a wrong value can be approved. It is always visible as `…_OVERRIDDEN`.
+5. **No override (D53).** A contradicted field can no longer be cleared with a reason. The cost: if the validator itself is wrong (a false `contradicted` from unusual drafting), the item stays blocked, or is rejected and routed for further review, until the cue vocabulary is fixed; there is no in-app escape hatch. An exceptional override would need a separate governance feature (real authentication, independent second approver, separate audit), which is not built. Unverified fields can still be confirmed with a reason, a step that can be rubber-stamped (item 3).
 6. **R17 omission detection is a heuristic.** It misses duties without modal verbs and duties quoted under the wrong obligation.
 7. **The gold set** is 19 items written by the same author as the fixture. Independent sign-off is pending, and it has one amendment case.
 8. Unchanged from Phase 5: no OCR; single-user JSON storage; calendar days only; rule library tuned to Appendix B; no load testing.
@@ -244,12 +249,31 @@ Both are re-documented by screenshots 12–15.
 - **D46 to D52** (DECISIONS.md):
   - D46: semantic numeric grounding.
   - D47: party grounding.
-  - D48: outcomes and the override path.
+  - D48: outcomes (its override clause is **superseded by D53**, your decision of 2026-12-08).
   - D49: an unconfirmed party still allows a labelled preview.
   - D50: risk rules R16 and R17.
   - D51: local key configuration and the live evaluation format.
   - D52: labels.
 - **A21, A22** (ASSUMPTIONS.md): counterparty inference is shown, not used; the cue-vocabulary approach.
-- Whether the **override** path (D48) should exist at all in the assignment MVP, or be removed so that a contradicted value can only be edited or rejected.
+- ~~Whether the override path (D48) should exist at all~~ **Decided by you (D53):** no override; edit with supporting source evidence and re-validate, or reject.
+- **D54** (post-review): rate-limit-aware retries, INCOMPLETE marking of evaluation runs, test isolation from the local `.env`.
+- A per-item review of D45–D52, A21 and A22 is in [`decision_review_D45_D52.md`](decision_review_D45_D52.md).
 - The **gold-set sign-off**: `docs/gold_set_human_review.md` lists 17 reviewer questions and 5 possible gaps.
 - **API keys**, if you want a live result before the final submission. Put them in `.env` locally; do not paste them into chat.
+
+## 11. Post-review changes (2026-12-08)
+
+| Change | What and why | Evidence |
+|---|---|---|
+| **D53: no override of contradicted values** (your decision) | `review.decide_field` no longer has an override; it refuses every `contradicted` field ("cannot be cleared with a reason … (D53)"). `review.edit` requires supporting source evidence for a change to a value, quote or party, then re-runs validation. A contradicted field is always blocking; an override saved earlier is ignored ("overrides were withdrawn (D53)"). The app shows "There is no override" and a "Supporting source evidence" input. Unverified fields can still be confirmed with a reason by a Contracts Manager or Legal reviewer | `test_d53_contradicted_value_cannot_be_overridden_by_a_reason`, `test_d53_edit_with_source_evidence_revalidates_then_normal_approval`, `test_d53_override_saved_before_the_policy_change_is_ignored`, `test_app_contradicted_value_has_no_override_control`; screenshot 16 |
+| Rate-limit-aware retries (D54) | Groq HTTP 429: wait for the reset the provider names (`Retry-After`, `x-ratelimit-reset-tokens`), capped at 90 s per wait, 6 attempts; still no demo fallback | `test_groq_rate_limit_waits_for_the_reset_the_provider_names` |
+
+**Defects found after review**
+
+| Id | Original issue | Root cause | Fix | Regression test | Remaining limitation |
+|---|---|---|---|---|---|
+| **B19** INCOMPLETE run reported as accuracy | The first live Groq run reported 0/19 and "0 blocked", with no warning, while 13 of 14 clauses had failed: 11 from HTTP 429 rate limits, 2 because the model output lacked the required `summary` field | The provider retried only after 1–2 s, so it exhausted its retries inside the rate-limit window; the report did not show per-clause extraction status, so failed extraction looked like a measurement | Wait for the provider's reset (capped 90 s, 6 attempts); reports list every clause's extraction status, separate `infrastructure` (provider) failures from `model_output` failures, and mark the run **INCOMPLETE** (its metrics are not model accuracy) when any clause failed for provider reasons (D54) | `test_groq_rate_limit_waits_for_the_reset_the_provider_names`, `test_provider_failures_mark_the_run_incomplete_not_accuracy` | Free-tier throughput is about 1 clause per minute (8k tokens/min), so a full run is slow. the measured run is in `docs/eval/groq.md` |
+| **B21** extraction prompt did not name the required fields | After the rate-limit fix, the second live Groq run got responses for all 14 clauses, but 13 failed the schema check (missing `summary`, `obligated_party`, `obligation_type`) and SCC 25.1 returned no obligations | Our prompt, not the model: `epc_engine/llm/prompts.py` (extract-v1) listed parameter keys but never said which obligation-level fields are required, and Groq JSON mode does not enforce a schema | Prompt **extract-v2** names every required and optional field; a missing field is reported as "missing required field 'x'" instead of a bare KeyError; demo provenance keeps the fixture's own label extract-v1, live records extract-v2 (D54) | `test_prompt_states_every_required_obligation_field`, `test_missing_required_field_message_names_the_field` | No enforced structured-output schema (JSON mode only), so the model can still omit fields; such clauses fail loudly as `model_output`. A third live run is in progress: see `docs/eval/groq.md` |
+| **B20** tests read the local `.env` | A "no key" test ran with a key because the developer's real `.env` was loaded | `load_local_env` read the default `.env` during tests | `tests/conftest.py` sets `EPC_IGNORE_LOCAL_ENV=1`; `epc_engine/llm/localconfig.py` skips the default file when it is set (D54) | `test_test_suite_never_reads_the_local_env_file` | Tests that need a key pass one explicitly |
+
+Test totals after these changes: **412 test cases from 190 unique test functions, all passing** (`pytest`, re-run 2026-12-08; `scripts/test_matrix.py` regenerated `phase6a_test_results.md`).

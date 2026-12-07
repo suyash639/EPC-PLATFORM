@@ -33,7 +33,7 @@ def test_blocked_item_cannot_be_approved_until_fixed(reg):
     with pytest.raises(ReviewError):
         review.approve(reg, o.obligation_id, "CM", "contracts_manager")
     assert any(r.rule_code == "R12" for r in reg.risks)
-    review.edit(reg, o.obligation_id, "CM", "contracts_manager", {"parameters": {**o.parameters, "days": 14}})
+    review.edit(reg, o.obligation_id, "CM", "contracts_manager", {"parameters": {**o.parameters, "days": 14}}, "source: clause text (test)")
     approve_checked(reg, o.obligation_id, "CM", "contracts_manager")
     assert [e.field for e in o.review.edits] == ["parameters", "parameters"]
 

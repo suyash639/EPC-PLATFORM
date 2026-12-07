@@ -45,7 +45,9 @@ def parse_json_text(text: str) -> Any:
 
 def with_retries(fn: Callable[[], Any], *, attempts: int = 3, base_delay: float = 1.0,
                  retry_on: Callable[[Exception], bool] = lambda e: True,
-                 sleep: Callable[[float], None] = time.sleep) -> Any:
+                 sleep: Callable[[float], None] = time.sleep,
+                 delay_for: Optional[Callable[[Exception], Optional[float]]] = None) -> Any:
+    """Retry fn. delay_for(exc) may return the wait the provider asked for (e.g. a rate-limit reset)."""
     last: Optional[Exception] = None
     for i in range(attempts):
         try:
@@ -54,5 +56,6 @@ def with_retries(fn: Callable[[], Any], *, attempts: int = 3, base_delay: float 
             last = exc
             if i == attempts - 1 or not retry_on(exc):
                 break
-            sleep(base_delay * (2 ** i))
+            asked = delay_for(exc) if delay_for else None
+            sleep(asked if asked is not None else base_delay * (2 ** i))
     raise LLMError(f"Provider call failed after {attempts} attempt(s): {last}") from last

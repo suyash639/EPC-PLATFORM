@@ -17,6 +17,7 @@ from .validate import validate_obligation
 APPROVER_ROLES: set[str] = {"contracts_manager", "legal"}
 EDITABLE = {"summary", "parameters", "evidence.quote", "conditions", "consequence", "consumers", "obligated_party",
             "beneficiary"}
+EVIDENCE_EDITS = {"parameters", "evidence.quote", "obligated_party", "beneficiary"}   # D53: need a source note
 
 
 class ReviewError(PermissionError):
@@ -103,13 +104,20 @@ def send_to_legal(reg: ContractRegister, oid: str, reviewer: str, role: Role, co
 
 def edit(reg: ContractRegister, oid: str, reviewer: str, role: Role, changes: dict[str, Any],
          comment: str = "") -> None:
-    """Edit fields; status returns to draft; validation re-runs; the diff is recorded."""
+    """Edit fields; status returns to draft; validation re-runs; the diff is recorded.
+
+    D53: an edit to a value, party or quote must say where in the source the new value is supported (comment).
+    That note is a record, not a pass: the edited value must still pass grounding against the verbatim quote,
+    otherwise the obligation stays blocked (and can be rejected)."""
     _need_name(reviewer)
     _need_role(role, APPROVER_ROLES, "edit obligations")
     o = _ob(reg, oid)
     bad = set(changes) - EDITABLE
     if bad:
         raise ReviewError(f"Fields not editable: {sorted(bad)}")
+    if set(changes) & EVIDENCE_EDITS and not (comment or "").strip():
+        raise ReviewError("Say where the source supports this change (clause, page, wording). The edited value "
+                          "must then pass validation against the quote.")
     if "parameters" in changes and not isinstance(changes["parameters"], dict):
         raise ReviewError("parameters must be an object of name → value.")
     for field, after in changes.items():
@@ -133,16 +141,16 @@ def _revalidate(reg: ContractRegister, o) -> None:
     validate_obligation(o, version_text, [c.clause_id for c in reg.clauses], clause)
 
 
-def decide_field(reg: ContractRegister, oid: str, field: str, reviewer: str, role: Role, comment: str,
-                 override: bool = False) -> None:
-    """Record a reviewer's decision on one field the validator could not accept (Phase 6A).
+def decide_field(reg: ContractRegister, oid: str, field: str, reviewer: str, role: Role, comment: str) -> None:
+    """Record a reviewer's confirmation of one field the validator could not decide (Phase 6A, D53).
 
-    unverified   -> 'confirmed': the reviewer read the clause and accepts the value.
-    contradicted -> refused unless override=True: the text says otherwise, so the normal path is to edit
-                    the value or reject. An override needs a reason and is shown as an override everywhere.
+    unverified   -> 'confirmed': the wording neither supports nor contradicts the value (e.g. passive voice
+                    with no named party); the reviewer read the clause and accepts it.
+    contradicted -> always refused. A failed grounding check is never cleared by a reason. The only routes are
+                    edit (with supporting source text; validation re-runs and must pass) or reject (D53).
     The decision is tied to the value: editing the field later voids it and validation runs again."""
     _need_name(reviewer)
-    _need_role(role, APPROVER_ROLES, "confirm or override field evidence")
+    _need_role(role, APPROVER_ROLES, "confirm field evidence")
     if not (comment or "").strip():
         raise ReviewError("A comment is required: say what you checked in the clause.")
     o = _ob(reg, oid)
@@ -156,15 +164,15 @@ def decide_field(reg: ContractRegister, oid: str, field: str, reviewer: str, rol
     if e.status not in ("unverified", "contradicted") or e.decision is not None:
         raise ReviewError(f"'{field}' is {e.status}"
                           + (" and already decided" if e.decision else "") + "; there is nothing to confirm.")
-    if e.status == "contradicted" and not override:
-        raise ReviewError(f"The clause contradicts '{field}' ({e.reason}). Edit the value or reject the "
-                          f"obligation. Overriding the validator needs override=True and a reason.")
-    action = "overridden" if e.status == "contradicted" else "confirmed"
+    if e.status == "contradicted":
+        raise ReviewError(f"The clause contradicts '{field}' ({e.reason}). A failed source check cannot be "
+                          f"cleared with a reason: edit the value with the supporting clause text so that "
+                          f"validation passes, or reject the obligation (D53).")
     before = {"field": field, "value": e.value, "status": e.status, "reason": e.reason,
               "source_text": e.source_text}
-    e.decision = FieldDecision(action=action, value=e.value, reviewer=reviewer, role=role, comment=comment)
-    _audit(reg, reviewer, role, "override_field" if action == "overridden" else "confirm_field",
-           f"{oid}.{field}", before, {"decision": action, "value": e.value}, comment)
+    e.decision = FieldDecision(action="confirmed", value=e.value, reviewer=reviewer, role=role, comment=comment)
+    _audit(reg, reviewer, role, "confirm_field", f"{oid}.{field}", before,
+           {"decision": "confirmed", "value": e.value}, comment)
     _revalidate(reg, o)
     refresh_risks(reg)
 

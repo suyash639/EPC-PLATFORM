@@ -73,3 +73,21 @@ def test_live_evaluation_without_credentials_reports_not_run(tmp_path):
     rep = json.loads((tmp_path / "groq.json").read_text())
     assert rep["status"] == "not_run" and "field_accuracy" not in rep
     assert "unverified" in (tmp_path / "groq.md").read_text()
+
+
+def test_provider_failures_mark_the_run_incomplete_not_accuracy(reg):
+    """Phase 6A defect: a live run where every call hit a rate limit reported 0% with no warning."""
+    from epc_engine.evaluate import evaluate, load_gold, to_markdown
+    from epc_engine.models import ExtractionStatus
+    reg.extraction = [ExtractionStatus(clause_id="SCC 7.2", clause_version=1, status="failed",
+                                       message="Extraction failed (no data shown for this clause; no demo fallback): "
+                                               "Provider call failed after 6 attempt(s): 429 Client Error"),
+                      ExtractionStatus(clause_id="SCC 1.4", clause_version=1, status="failed",
+                                       message="Extraction failed: Output did not match the schema: 'summary'")]
+    res = evaluate(reg, load_gold())
+    causes = {f["clause_id"]: f["cause"] for f in res["extraction_failures"]}
+    assert causes == {"SCC 7.2": "infrastructure", "SCC 1.4": "model_output"}
+    md = to_markdown(res, "t", "c")
+    assert "INCOMPLETE RUN: 1 of 2" in md and "NOT a measurement of model accuracy" in md
+    reg.extraction = []
+    assert "INCOMPLETE" not in to_markdown(evaluate(reg, load_gold()), "t", "c")

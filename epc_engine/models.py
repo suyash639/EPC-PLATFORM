@@ -186,7 +186,7 @@ class Validation(BaseModel):
 
 class FieldDecision(BaseModel):
     """A reviewer's decision on one field whose evidence the validator could not settle (Phase 6A)."""
-    action: Literal["confirmed", "overridden"]
+    action: Literal["confirmed", "overridden"]   # "overridden" only in registers saved before D53; ignored
     value: Any = None                 # the value the decision was made on; a later edit voids it
     reviewer: str
     role: str
@@ -201,7 +201,7 @@ class FieldEvidence(BaseModel):
       supported     the wording next to the value says it plays this role (deterministic check)
       not_stated    the extraction says the clause is silent, and the validator found nothing either
       unverified    the wording does not settle it: approval is blocked until a reviewer confirms
-      contradicted  the wording says otherwise: blocked until edited, rejected, or overridden with a reason
+      contradicted  the wording says otherwise: blocked until edited (and re-validated) or rejected; no override (D53)
       not_found     the value does not occur in the clause at all
     """
     field: str                        # "rate_pct", "options[0].months", "obligated_party", "supplied_by"

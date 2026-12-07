@@ -387,22 +387,20 @@ with tabs[2]:
                     for e in o.field_evidence]), hide_index=True, width="stretch")
                 for e in [e for e in o.field_evidence if e.open and o.review.status != "approved"]:
                     with st.container(border=True):
-                        kind = "Confirm" if e.status == "unverified" else "Override"
-                        st.markdown(f"**{kind} `{e.field}` = {e.value}** · {FE_ICON[e.status]} · {e.reason}")
+                        st.markdown(f"**`{e.field}` = {e.value}** · {FE_ICON[e.status]} · {e.reason}")
+                        if e.status == "contradicted":
+                            # D53: a failed source check is never cleared with a reason. No override control.
+                            st.caption("The clause wording contradicts this value. Fix it with **✏️ Edit** below "
+                                       "(say where the source supports the new value; validation re-runs and "
+                                       "must pass) or **❌ Reject** the obligation. There is no override.")
+                            continue
                         why_f = st.text_input("What did you check in the clause? (required, audited)",
                                               key=f"fe_c_{o.obligation_id}_{e.field}")
-                        sure = True
-                        if e.status == "contradicted":
-                            st.caption("The clause wording contradicts this value. The normal fix is to edit "
-                                       "the value or reject. Override only if the validator is wrong.")
-                            sure = st.checkbox("I have read the clause and the validator is wrong here",
-                                               value=False, key=f"fe_x_{o.obligation_id}_{e.field}")
-                        if st.button(kind, key=f"fe_b_{o.obligation_id}_{e.field}",
-                                     disabled=not (sure and why_f.strip())):
+                        if st.button("Confirm", key=f"fe_b_{o.obligation_id}_{e.field}",
+                                     disabled=not why_f.strip()):
                             try:
-                                review.decide_field(reg, o.obligation_id, e.field, *reviewer(), why_f,
-                                                    override=e.status == "contradicted")
-                                flash("success", f"{kind} recorded in the audit log.")
+                                review.decide_field(reg, o.obligation_id, e.field, *reviewer(), why_f)
+                                flash("success", "Confirmation recorded in the audit log.")
                                 st.rerun()
                             except ReviewError as exc:
                                 st.error(str(exc))
@@ -466,6 +464,10 @@ with tabs[2]:
                 new_quote = st.text_area("Quote", o.evidence.quote, key=f"eq_{o.obligation_id}")
                 new_params = st.text_area("Parameters (JSON)", json.dumps(o.parameters, indent=1),
                                           key=f"ep_{o.obligation_id}", height=180)
+                src_note = st.text_input("Supporting source evidence (required for a value, party or quote "
+                                         "change: clause, page and wording)", key=f"esrc_{o.obligation_id}")
+                st.caption("Saving re-runs validation against the quote. If the new value is still not "
+                           "supported by the clause wording, the obligation stays blocked.")
                 if st.button("Save edit", key=f"eb_{o.obligation_id}"):
                     try:
                         changes = {}
@@ -479,7 +481,8 @@ with tabs[2]:
                         if p != o.parameters:
                             changes["parameters"] = p
                         if changes:
-                            review.edit(reg, o.obligation_id, name, role, changes, comment)
+                            review.edit(reg, o.obligation_id, name, role, changes,
+                                        "; ".join(x for x in (src_note.strip(), comment.strip()) if x))
                             st.rerun()
                     except (json.JSONDecodeError, ReviewError) as exc:
                         st.error(str(exc))

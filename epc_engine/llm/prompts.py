@@ -1,7 +1,10 @@
 """Versioned prompts. The same JSON contract is used by live providers and demo fixtures."""
 from __future__ import annotations
 
-PROMPT_VERSION = "extract-v1"
+PROMPT_VERSION = "extract-v2"
+# v2 (Phase 6A post-review): v1 never told the model which obligation fields are required. Groq's JSON mode
+# does not enforce a schema, so the first live run failed 13 of 14 clauses on missing 'summary' /
+# 'obligated_party'. That measured the prompt, not the model. The output contract itself is unchanged.
 
 CATEGORIES = ["time", "guarantee", "payment", "advance", "retention", "ld", "price", "material",
               "notice", "variation", "dlp", "recovery", "liability"]
@@ -43,6 +46,14 @@ def registry_key(category: str, obligation_type: str) -> str:
 SYSTEM = f"""You extract contractual obligations from ONE clause of an EPC contract into JSON.
 Rules:
 - Output JSON only: {{"obligations": [ ... ]}}. Return {{"obligations": []}} if the clause creates none.
+- Each obligation is an object with EXACTLY these fields (no others):
+    required: "category", "obligation_type", "obligated_party" ("Owner", "Contractor" or the named party),
+              "summary" (one plain sentence), "parameters" (object, see below), "quote"
+    optional: "beneficiary", "trigger" (object), "conditions" (list of strings), "consequence" (string),
+              "relationships" (list of {{"type": ..., "target": "SCC x.y", "scope": "..."}}),
+              "consumers" (list of strings)
+- If the clause does not name who must act, still give your best reading in "obligated_party"; a person
+  verifies it against the text.
 - For each obligation give "quote": the exact sentence(s) from the clause text that support it, copied
   character for character. Do not paraphrase the quote.
 - Every number in "parameters" must appear in the clause text. Do not compute or infer numbers.

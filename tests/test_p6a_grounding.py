@@ -64,7 +64,7 @@ def test_l1_2_swapped_rate_and_cap_is_contradicted_and_gives_no_figure():
 
 def test_l1_2_swapped_values_never_reach_a_calculation(reg):
     p = dict(reg.obligation("OBL-SCC12.1-01").parameters, rate_pct=10, cap_pct=1)
-    review.edit(reg, "OBL-SCC12.1-01", "CM", "contracts_manager", {"parameters": p})
+    review.edit(reg, "OBL-SCC12.1-01", "CM", "contracts_manager", {"parameters": p}, "source: clause text (test)")
     r = money.ld_completion(reg, 42)
     assert r.basis_status == "blocked" and r.value is None and r.display == "—"
     with pytest.raises(review.ReviewError, match="Blocked"):
@@ -169,7 +169,7 @@ def test_l1_8_amendment_changing_one_parameter_leaves_the_other_grounded():
 
 def test_l1_8_stale_rate_after_corrigendum_no_2_is_blocked(reg):
     p = dict(reg.obligation("OBL-SCC12.1-01").parameters, rate_pct=0.5)
-    review.edit(reg, "OBL-SCC12.1-01", "CM", "contracts_manager", {"parameters": p})
+    review.edit(reg, "OBL-SCC12.1-01", "CM", "contracts_manager", {"parameters": p}, "source: clause text (test)")
     assert money.ld_completion(reg, 42).basis_status == "blocked"
 
 
@@ -178,7 +178,7 @@ def test_l1_8_stale_rate_after_corrigendum_no_2_is_blocked(reg):
 def test_l1_other_financial_parameters_are_role_checked(reg, field, bad):
     oid = "OBL-SCC16.2-01" if field != "max_pct" else "OBL-SCC7.2-01"
     p = dict(reg.obligation(oid).parameters, **{field: bad})
-    review.edit(reg, oid, "CM", "contracts_manager", {"parameters": p})
+    review.edit(reg, oid, "CM", "contracts_manager", {"parameters": p}, "source: clause text (test)")
     assert reg.obligation(oid).evidence_for(field).status == "contradicted"
     assert reg.obligation(oid).calc_blocking_flags
 
@@ -186,7 +186,7 @@ def test_l1_other_financial_parameters_are_role_checked(reg, field, bad):
 def test_l1_dlp_options_swapped_events_are_contradicted(reg):
     p = dict(reg.obligation("OBL-SCC22.1-01").parameters)
     p["options"] = [{"months": 18, "from_event": "final acceptance"}, {"months": 12, "from_event": "mechanical completion"}]
-    review.edit(reg, "OBL-SCC22.1-01", "CM", "contracts_manager", {"parameters": p})
+    review.edit(reg, "OBL-SCC22.1-01", "CM", "contracts_manager", {"parameters": p}, "source: clause text (test)")
     o = reg.obligation("OBL-SCC22.1-01")
     assert st(o, "options[0].months") == "contradicted" and st(o, "options[1].months") == "contradicted"
 
@@ -309,21 +309,58 @@ def test_editing_the_value_voids_the_confirmation(reg):
     assert o.evidence_for("obligated_party").decision is None and o.blocked
 
 
-def test_override_is_explicit_audited_and_visible_in_export_and_calc(reg):
+def test_d53_contradicted_value_cannot_be_overridden_by_a_reason(reg):
+    """D53 (user decision after Phase 6A): no reviewer override of a failed source check."""
+    import inspect
     oid = "OBL-SCC12.1-01"
     p = dict(reg.obligation(oid).parameters, rate_pct=10, cap_pct=1)
-    review.edit(reg, oid, "CM", "contracts_manager", {"parameters": p})
-    for f in ("rate_pct", "cap_pct"):
-        review.decide_field(reg, oid, f, "CM", "contracts_manager", "test override", override=True)
-    assert [e.action for e in reg.audit][-2:] == ["override_field", "override_field"]
+    review.edit(reg, oid, "CM", "contracts_manager", {"parameters": p}, "source: clause text (test)")
+    assert "override" not in inspect.signature(review.decide_field).parameters        # no override path exists
+    for role in ("contracts_manager", "legal"):
+        with pytest.raises(review.ReviewError, match="cannot be cleared with a reason"):
+            review.decide_field(reg, oid, "rate_pct", "CM", role, "I am sure the validator is wrong")
     o = reg.obligation(oid)
-    assert {"FIELD_OVERRIDDEN:rate_pct", "FIELD_OVERRIDDEN:cap_pct"} <= {f.code for f in o.flags}
-    r = money.ld_completion(reg, 42)
-    assert any("overridden by CM" in n for n in r.notes)
+    assert o.blocked and not any(e.action in ("confirm_field", "override_field") for e in reg.audit)
+    assert money.ld_completion(reg, 42).value is None
+
+
+def test_d53_edit_with_source_evidence_revalidates_then_normal_approval(reg):
+    oid = "OBL-SCC12.1-01"
+    good = dict(reg.obligation(oid).parameters)
+    review.edit(reg, oid, "CM", "contracts_manager", {"parameters": dict(good, rate_pct=10, cap_pct=1)}, "test")
+    # 1-2. an edit to a value must state the supporting source evidence
+    with pytest.raises(review.ReviewError, match="source supports"):
+        review.edit(reg, oid, "CM", "contracts_manager", {"parameters": good}, "  ")
+    # 5. an edit that is still not supported by the clause stays blocked (and can be rejected)
+    review.edit(reg, oid, "CM", "contracts_manager", {"parameters": dict(good, rate_pct=2)},
+                "SCC 12.1 p.2 says 2%")
+    assert reg.obligation(oid).blocked and money.ld_completion(reg, 42).value is None
+    # 3-4. an edit the clause supports passes validation and goes through normal approval
+    review.edit(reg, oid, "CM", "contracts_manager", {"parameters": good},
+                "SCC 12.1 v2 p.2 as amended by Corrigendum No. 2 p.1: 1% per week, maximum 10%")
+    o = reg.obligation(oid)
+    assert not o.blocked and o.evidence_for("rate_pct").status == "supported"
+    ev = [e for e in reg.audit if e.action == "edit"][-1]
+    assert "Corrigendum No. 2" in ev.comment
     approve_checked(reg, oid, "CM", "contracts_manager")
-    row = json.loads(store.export_json(reg))["obligations"][0]
-    assert "FIELD_OVERRIDDEN:rate_pct" in row["flags"]
-    assert any(e["field"] == "rate_pct" and e["decision"] == "overridden" for e in row["field_evidence"])
+    assert money.ld_completion(reg, 42).value == pytest.approx(6.0)
+
+
+def test_d53_override_saved_before_the_policy_change_is_ignored(reg):
+    from epc_engine.models import FieldDecision
+    oid = "OBL-SCC12.1-01"
+    p = dict(reg.obligation(oid).parameters, rate_pct=10, cap_pct=1)
+    review.edit(reg, oid, "CM", "contracts_manager", {"parameters": p}, "test")
+    o = reg.obligation(oid)
+    for f in ("rate_pct", "cap_pct"):
+        o.evidence_for(f).decision = FieldDecision(action="overridden", value=o.evidence_for(f).value,
+                                                   reviewer="Old", role="contracts_manager", comment="legacy")
+    review._revalidate(reg, o)
+    assert o.blocked and any("overrides were withdrawn" in f.message for f in o.flags)
+    assert not any("OVERRIDDEN" in f.code for f in o.flags)
+    assert money.ld_completion(reg, 42).value is None
+    with pytest.raises(review.ReviewError):
+        review.approve(reg, oid, "CM", "contracts_manager")
 
 
 def test_legal_item_evidence_is_decided_by_legal_only(reg):
