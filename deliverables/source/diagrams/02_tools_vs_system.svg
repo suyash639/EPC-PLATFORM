@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="640" viewBox="0 0 1600 640">
+<rect width="1600" height="640" fill="#FFFFFF"/>
+<rect x="20" y="20" width="760" height="600" rx="14" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="400" y="66" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Eight separate tools</text>
+<text x="400" y="96" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#4A5568" text-anchor="middle">Each team keeps its own copy of the contract and its own dates</text>
+<rect x="60" y="150" width="150" height="120" rx="8" fill="#FFFFFF" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="135" y="186" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Tender</text>
+<rect x="82" y="206" width="106" height="44" rx="4" fill="#FBF3E4" stroke="#B7791F" stroke-width="1"/>
+<text x="135" y="224.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">own copy of</text>
+<text x="135" y="239.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">clauses &amp; dates</text>
+<rect x="235" y="150" width="150" height="120" rx="8" fill="#FFFFFF" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="310" y="186" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Award</text>
+<rect x="257" y="206" width="106" height="44" rx="4" fill="#FBF3E4" stroke="#B7791F" stroke-width="1"/>
+<text x="310" y="224.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">own copy of</text>
+<text x="310" y="239.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">clauses &amp; dates</text>
+<rect x="410" y="150" width="150" height="120" rx="8" fill="#FFFFFF" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="485" y="186" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Engineering</text>
+<rect x="432" y="206" width="106" height="44" rx="4" fill="#FBF3E4" stroke="#B7791F" stroke-width="1"/>
+<text x="485" y="224.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">own copy of</text>
+<text x="485" y="239.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">clauses &amp; dates</text>
+<rect x="585" y="150" width="150" height="120" rx="8" fill="#FFFFFF" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="660" y="186" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Procurement</text>
+<rect x="607" y="206" width="106" height="44" rx="4" fill="#FBF3E4" stroke="#B7791F" stroke-width="1"/>
+<text x="660" y="224.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">own copy of</text>
+<text x="660" y="239.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">clauses &amp; dates</text>
+<rect x="60" y="370" width="150" height="120" rx="8" fill="#FFFFFF" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="135" y="406" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Fabrication</text>
+<rect x="82" y="426" width="106" height="44" rx="4" fill="#FBF3E4" stroke="#B7791F" stroke-width="1"/>
+<text x="135" y="444.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">own copy of</text>
+<text x="135" y="459.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">clauses &amp; dates</text>
+<rect x="235" y="370" width="150" height="120" rx="8" fill="#FFFFFF" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="310" y="406" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Site</text>
+<rect x="257" y="426" width="106" height="44" rx="4" fill="#FBF3E4" stroke="#B7791F" stroke-width="1"/>
+<text x="310" y="444.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">own copy of</text>
+<text x="310" y="459.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">clauses &amp; dates</text>
+<rect x="410" y="370" width="150" height="120" rx="8" fill="#FFFFFF" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="485" y="406" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Commissioning</text>
+<rect x="432" y="426" width="106" height="44" rx="4" fill="#FBF3E4" stroke="#B7791F" stroke-width="1"/>
+<text x="485" y="444.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">own copy of</text>
+<text x="485" y="459.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">clauses &amp; dates</text>
+<rect x="585" y="370" width="150" height="120" rx="8" fill="#FFFFFF" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="660" y="406" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Billing</text>
+<rect x="607" y="426" width="106" height="44" rx="4" fill="#FBF3E4" stroke="#B7791F" stroke-width="1"/>
+<text x="660" y="444.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">own copy of</text>
+<text x="660" y="459.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">clauses &amp; dates</text>
+<defs><marker id="m3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<line x1="212" y1="186" x2="233" y2="186" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m3657)"/>
+<defs><marker id="m3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<line x1="387" y1="186" x2="408" y2="186" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m3657)"/>
+<defs><marker id="m3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<line x1="562" y1="186" x2="583" y2="186" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m3657)"/>
+<defs><marker id="m3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<line x1="212" y1="406" x2="233" y2="406" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m3657)"/>
+<defs><marker id="m3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<line x1="387" y1="406" x2="408" y2="406" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m3657)"/>
+<defs><marker id="m3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<line x1="562" y1="406" x2="583" y2="406" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m3657)"/>
+<defs><marker id="p3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<path d="M590,272 C590,320 135,310 135,366" fill="none" stroke="#A23B3B" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#p3657)"/>
+<text x="400" y="588" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#A23B3B" text-anchor="middle" font-style="italic">Email, spreadsheets and re-keying between teams; amendments reach some copies, not all</text>
+<rect x="820" y="20" width="760" height="600" rx="14" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="2"/>
+<text x="1200" y="66" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#1F3A5F" text-anchor="middle">One connected system</text>
+<text x="1200" y="96" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#4A5568" text-anchor="middle">One approved record of what the contract says and what actually happened</text>
+<rect x="1010" y="270" width="380" height="130" rx="12" fill="#1F3A5F" stroke="#1F3A5F" stroke-width="1.5"/>
+<text x="1200" y="316.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Contract Obligation Register</text>
+<text x="1200" y="342.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">+ Key-Dates Calendar</text>
+<text x="1200" y="378" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#CFE3E2" text-anchor="middle">versioned · cited · human-approved</text>
+<rect x="860" y="130" width="150" height="70" rx="8" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="935" y="172" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Tender</text>
+<line x1="935" y1="200" x2="1107.25" y2="270" stroke="#2E7D7A" stroke-width="2"/>
+<rect x="1038" y="130" width="150" height="70" rx="8" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="1113" y="172" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Award</text>
+<line x1="1113" y1="200" x2="1169.55" y2="270" stroke="#2E7D7A" stroke-width="2"/>
+<rect x="1216" y="130" width="150" height="70" rx="8" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="1291" y="172" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Engineering</text>
+<line x1="1291" y1="200" x2="1231.85" y2="270" stroke="#2E7D7A" stroke-width="2"/>
+<rect x="1394" y="130" width="150" height="70" rx="8" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="1469" y="172" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Procurement</text>
+<line x1="1469" y1="200" x2="1294.15" y2="270" stroke="#2E7D7A" stroke-width="2"/>
+<rect x="860" y="460" width="150" height="70" rx="8" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="935" y="502" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Fabrication</text>
+<line x1="935" y1="460" x2="1107.25" y2="400" stroke="#2E7D7A" stroke-width="2"/>
+<rect x="1038" y="460" width="150" height="70" rx="8" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="1113" y="502" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Site</text>
+<line x1="1113" y1="460" x2="1169.55" y2="400" stroke="#2E7D7A" stroke-width="2"/>
+<rect x="1216" y="460" width="150" height="70" rx="8" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="1291" y="502" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Commissioning</text>
+<line x1="1291" y1="460" x2="1231.85" y2="400" stroke="#2E7D7A" stroke-width="2"/>
+<rect x="1394" y="460" width="150" height="70" rx="8" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="1469" y="502" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Billing</text>
+<line x1="1469" y1="460" x2="1294.15" y2="400" stroke="#2E7D7A" stroke-width="2"/>
+<text x="1200" y="588" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#2E7D7A" text-anchor="middle" font-style="italic">Each team reads and writes the same records; an approved amendment updates every downstream number</text>
+</svg>

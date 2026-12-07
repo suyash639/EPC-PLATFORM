@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="470" viewBox="0 0 1600 470">
+<rect width="1600" height="470" fill="#FFFFFF"/>
+<text x="30" y="40" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1F3A5F" text-anchor="start">Assignment phases (status as of 7 December 2026)</text>
+<polygon points="30,70 252,70 280,125.0 252,180 30,180 30,125.0" fill="#1F3A5F" stroke="#1F3A5F" stroke-width="1.5"/>
+<text x="155.0" y="110" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#CFE3E2" text-anchor="middle">Phase 1</text>
+<text x="155.0" y="134.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Requirements</text>
+<text x="155.0" y="154.8" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">&amp; strategy</text>
+<rect x="60" y="194" width="190" height="30" rx="15" fill="#FFFFFF" stroke="#2F7D4F" stroke-width="1.5"/>
+<text x="155.0" y="214" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#2F7D4F" text-anchor="middle">Complete · approved</text>
+<polygon points="288,70 510,70 538,125.0 510,180 288,180 316,125.0" fill="#1F3A5F" stroke="#1F3A5F" stroke-width="1.5"/>
+<text x="413.0" y="110" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#CFE3E2" text-anchor="middle">Phase 2</text>
+<text x="413.0" y="134.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Process map</text>
+<text x="413.0" y="154.8" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">&amp; prioritisation</text>
+<rect x="318" y="194" width="190" height="30" rx="15" fill="#FFFFFF" stroke="#2F7D4F" stroke-width="1.5"/>
+<text x="413.0" y="214" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#2F7D4F" text-anchor="middle">Complete · approved</text>
+<polygon points="546,70 768,70 796,125.0 768,180 546,180 574,125.0" fill="#4A6A8F" stroke="#1F3A5F" stroke-width="1.5"/>
+<text x="671.0" y="110" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#CFE3E2" text-anchor="middle">Phase 3</text>
+<text x="671.0" y="134.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Prototype</text>
+<text x="671.0" y="154.8" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">design</text>
+<rect x="576" y="194" width="190" height="30" rx="15" fill="#FFFFFF" stroke="#B7791F" stroke-width="1.5"/>
+<text x="671.0" y="214" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#B7791F" text-anchor="middle">Awaiting approval</text>
+<polygon points="804,70 1026,70 1054,125.0 1026,180 804,180 832,125.0" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="929.0" y="110" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#6B7785" text-anchor="middle">Phase 4</text>
+<text x="929.0" y="134.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Working</text>
+<text x="929.0" y="154.8" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1F3A5F" text-anchor="middle">implementation</text>
+<rect x="834" y="194" width="190" height="30" rx="15" fill="#FFFFFF" stroke="#6B7785" stroke-width="1.5"/>
+<text x="929.0" y="214" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#6B7785" text-anchor="middle">Not started</text>
+<polygon points="1062,70 1284,70 1312,125.0 1284,180 1062,180 1090,125.0" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="1187.0" y="110" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#6B7785" text-anchor="middle">Phase 5</text>
+<text x="1187.0" y="134.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Testing &amp;</text>
+<text x="1187.0" y="154.8" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1F3A5F" text-anchor="middle">validation</text>
+<rect x="1092" y="194" width="190" height="30" rx="15" fill="#FFFFFF" stroke="#6B7785" stroke-width="1.5"/>
+<text x="1187.0" y="214" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#6B7785" text-anchor="middle">Not started</text>
+<polygon points="1320,70 1542,70 1570,125.0 1542,180 1320,180 1348,125.0" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
+<text x="1445.0" y="110" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#6B7785" text-anchor="middle">Phase 6</text>
+<text x="1445.0" y="134.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Final four-page</text>
+<text x="1445.0" y="154.8" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1F3A5F" text-anchor="middle">submission</text>
+<rect x="1350" y="194" width="190" height="30" rx="15" fill="#FFFFFF" stroke="#6B7785" stroke-width="1.5"/>
+<text x="1445.0" y="214" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#6B7785" text-anchor="middle">Not started</text>
+<text x="30" y="290" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1F3A5F" text-anchor="start">Product sequence after the assignment (proposed)</text>
+<rect x="30" y="315" width="290" height="90" rx="8" fill="#F3F5F8" stroke="#2E7D7A" stroke-width="2"/>
+<text x="175.0" y="352.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#2E7D7A" text-anchor="middle">Contract Intelligence</text>
+<text x="175.0" y="374.1" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#2E7D7A" text-anchor="middle">Engine (MVP)</text>
+<defs><marker id="m3697" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4A5568"/></marker></defs>
+<line x1="322" y1="360" x2="340" y2="360" stroke="#4A5568" stroke-width="2" marker-end="url(#m3697)"/>
+<rect x="342" y="315" width="290" height="90" rx="8" fill="#F3F5F8" stroke="#1F3A5F" stroke-width="2"/>
+<text x="487.0" y="352.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Claim Notice</text>
+<text x="487.0" y="374.1" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Guard</text>
+<defs><marker id="m3697" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4A5568"/></marker></defs>
+<line x1="634" y1="360" x2="652" y2="360" stroke="#4A5568" stroke-width="2" marker-end="url(#m3697)"/>
+<rect x="654" y="315" width="290" height="90" rx="8" fill="#F3F5F8" stroke="#1F3A5F" stroke-width="2"/>
+<text x="799.0" y="352.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Running-Bill</text>
+<text x="799.0" y="374.1" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Deduction Check</text>
+<defs><marker id="m3697" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4A5568"/></marker></defs>
+<line x1="946" y1="360" x2="964" y2="360" stroke="#4A5568" stroke-width="2" marker-end="url(#m3697)"/>
+<rect x="966" y="315" width="290" height="90" rx="8" fill="#FFFFFF" stroke="#6B7785" stroke-width="2" stroke-dasharray="7,5"/>
+<text x="1111.0" y="352.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#6B7785" text-anchor="middle">Procurement</text>
+<text x="1111.0" y="374.1" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#6B7785" text-anchor="middle">Compliance Checker</text>
+<defs><marker id="m3697" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4A5568"/></marker></defs>
+<line x1="1258" y1="360" x2="1276" y2="360" stroke="#4A5568" stroke-width="2" marker-end="url(#m3697)"/>
+<rect x="1278" y="315" width="290" height="90" rx="8" fill="#FFFFFF" stroke="#6B7785" stroke-width="2" stroke-dasharray="7,5"/>
+<text x="1423.0" y="352.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#6B7785" text-anchor="middle">Portfolio view</text>
+<text x="1423.0" y="374.1" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#6B7785" text-anchor="middle">(SCC 25.1 set-off)</text>
+<text x="800" y="445" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#6B7785" text-anchor="middle" font-style="italic">Solid = prioritised now · Dashed = deliberately deferred · all products read the same approved register</text>
+</svg>

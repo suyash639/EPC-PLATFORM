@@ -25,3 +25,4 @@
 | D21 | 2026-12-06 | 3 | Risks from a transparent rule library (R01–R12) with severity bands, not an AI score | Explainable, testable, routable | Claude, pending user approval |
 | D22 | 2026-12-06 | 3 | Demo mode = hand-authored reference extractions keyed by clause text hash; no fabrication on unknown text; no silent fallback from live mode; demo accuracy never reported | Honest, free, reproducible | Claude, pending user approval |
 | D23 | 2026-12-06 | 3 | Legal-flagged items (R02) need Legal role to approve; SCC 12.3 rounding left to reviewer (clause lacks "or part thereof") | Encodes who may decide interpretations | Claude, pending user approval |
+| D24 | 2026-12-07 | 3 | Produce a supplementary decision rationale report (PDF + DOCX + source diagrams) in deliverables/, separate from the official 4-page submission | Evaluator-facing explanation of reasoning; keeps the official submission within its limit | User |
