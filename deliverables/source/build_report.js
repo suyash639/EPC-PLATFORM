@@ -56,7 +56,7 @@ const TAGS = {
   approved: ["APPROVED", C.green, C.greenFill], awaiting: ["AWAITING APPROVAL", C.amber, C.amberFill],
   assumption: ["ASSUMPTION", C.purple, C.purpleFill], planned: ["PLANNED", C.blue, C.blueFill],
   notbuilt: ["NOT YET IMPLEMENTED", C.red, C.redFill], illustrative: ["ILLUSTRATIVE", C.muted, C.light],
-  design: ["DESIGN", C.blue, C.blueFill],
+  design: ["DESIGN", C.blue, C.blueFill], built: ["IMPLEMENTED & TESTED", C.teal, C.light],
 };
 const tag = (k, size = 15) => { const [t, col, fill] = TAGS[k];
   return new TextRun({ text: ` ${t} `, bold: true, size, color: col, font: BODY, shading: { type: ShadingType.CLEAR, fill, color: "auto" } }); };
@@ -150,22 +150,24 @@ content.push(table([2600, W - 2600], null, [
   ["Prepared for", "Assignment evaluator"],
   ["Prepared by", "Candidate, Product Manager take-home assignment"],
   ["Date", "7 December 2026"],
-  ["Version", "1.0"],
-  ["Status of the work", "Phases 1–2 complete and approved · Phase 3 design complete, awaiting approval · Phases 4–6 not started"],
-  ["Source records", "Assignment brief (4 pages incl. Appendices A and B) · Phase 1–3 documents · Decision log (DECISIONS.md, D1–D23)"],
+  ["Version", "1.1 (updated after Phase 4 build)"],
+  ["Status of the work", "Phases 1–3 approved · Phase 4 MVP built and 74 automated tests pass · Phases 5–6 not started"],
+  ["Source records", "Assignment brief (4 pages incl. Appendices A and B) · Phase 1–3 documents · Decision log (DECISIONS.md, D1–D35) · Assumptions register (A1–A18) · Phase 4 build notes and test run"],
 ], { firstColFill: true, firstColBold: true, zebra: false }));
 content.push(gap(300));
 content.push(...callout("Read this first", [
   "This report is **not** the official take-home submission. The official submission is a separate document of up to four pages, to be written in Phase 6. This report explains **why** we made the decisions recorded in the project's decision log, so that the reasoning can be examined in a review discussion.",
-  "**No prototype code has been written or tested at the time of writing.** Every capability described here is a design or a plan unless it is explicitly marked otherwise. No test results, savings or accuracy figures are reported, because none exist yet.",
+  "**What exists now.** The Contract Intelligence Engine MVP is built and runs locally. 74 automated tests pass on the fictional Appendix B sample (run on 7 December 2026). Items labelled IMPLEMENTED & TESTED refer to that code and those tests. Everything else is a design or a plan.",
+  "**What is not claimed.** No savings and no model-accuracy figures are reported. The live LLM providers (Groq, Gemini) are tested only against mocked responses and have **not** been run against the real APIs. Demo mode uses hand-written reference extractions, so it shows that the pipeline works, not that a model is accurate.",
 ], C.red, C.redFill));
 content.push(new Paragraph({ children: [new TextRun({ text: "How to read the status labels", bold: true, size: 19, color: C.navy, font: BODY })], spacing: { before: 60, after: 80 } }));
 content.push(table([2700, W - 2700], null, [
-  [[tag("approved")], "Decision recorded in DECISIONS.md and approved by the candidate (D1–D17)."],
-  [[tag("awaiting")], "Proposed in the Phase 3 design and recorded as pending (D18–D23). Not yet approved."],
-  [[tag("assumption")], "Our labelled guess where the brief or contract is silent (A1–A14). Not a contractual fact."],
+  [[tag("approved")], "Decision recorded in DECISIONS.md and approved by the candidate (D1–D32; D18–D23 approved with safeguards D25–D31)."],
+  [[tag("awaiting")], "Added during the build and recorded as pending (D33–D35). Not yet approved."],
+  [[tag("built")], "Implemented in the repository and covered by passing automated tests."],
+  [[tag("assumption")], "Our labelled guess where the brief or contract is silent (A1–A18, ASSUMPTIONS.md). Not a contractual fact."],
   [[tag("illustrative")], "Example numbers on an assumed Contract Price of ₹100 Cr. Exposure arithmetic, not amounts payable."],
-  [[tag("planned"), sp(), tag("notbuilt")], "Designed or scheduled functionality. Nothing is described as implemented or tested."],
+  [[tag("planned"), sp(), tag("notbuilt")], "Designed or scheduled functionality that has not been built."],
 ], { zebra: false }));
 
 // ---------- 1. EXECUTIVE SUMMARY ----------
@@ -242,7 +244,7 @@ content.push(H2("2.2  The three selected products"));
 content.push(P("Selection approved as **D1** ", { after: 40 }));
 content.push(new Paragraph({ children: [tag("approved"), sp(2), tag("illustrative"), new TextRun({ text: "  ₹ figures assume a Contract Price (CP) of ₹100 Cr and describe exposure, not amounts payable.", size: 16, color: C.muted, font: BODY })], spacing: { after: 140 } }));
 
-content.push(...card("Product 1 — Contract Intelligence Engine (Contract Obligation Register)", ["approved", "design", "notbuilt"], "First MVP · the prototype ·", [
+content.push(...card("Product 1 — Contract Intelligence Engine (Contract Obligation Register)", ["approved", "built"], "First MVP · the prototype ·", [
   ["Business problem", "There is no reliable, owned list of what the contract requires with amendments applied. Obligations live in PDFs and in the bid team's memory."],
   ["Who has it", "Contracts manager and project manager at award; downstream, planners, buyers, site engineers and billing engineers who act without knowing the relevant clause."],
   ["Why it matters", "A single missed corrigendum changes exposure materially. Corrigendum No. 2 raises SCC 12.1 LD from 0.5% to 1% of CP per week. Missing it under-states exposure by ₹0.5 Cr per week of delay, peaking at **₹5 Cr at week 10** (amended 10% cap reached) and narrowing to zero at week 20 (original cap reached)."],
@@ -297,22 +299,22 @@ content.push(P("Deferral is not dismissal. Procurement errors are real: buying p
 
 // ---------- 3. ARCHITECTURE ----------
 content.push(...H1("3", "Architecture and Technical Decisions"));
-content.push(new Paragraph({ children: [tag("design"), sp(2), tag("notbuilt"), new TextRun({ text: "  D3 and D4 are approved; the detailed architecture decisions D18–D23 are awaiting approval.", size: 16, color: C.muted, font: BODY })], spacing: { after: 140 } }));
-content.push(...figure("04_architecture.png", 650, 244, "Figure 4. Proposed processing flow. Steps sit in the lane of whoever is responsible: deterministic code, the language model, or a person."));
+content.push(new Paragraph({ children: [tag("approved"), sp(2), tag("built"), new TextRun({ text: "  D18–D23 approved with safeguards D25–D31; implemented as described in docs/phase4_build_notes.md.", size: 16, color: C.muted, font: BODY })], spacing: { after: 140 } }));
+content.push(...figure("04_architecture.png", 650, 244, "Figure 4. Processing flow (as built). Steps sit in the lane of whoever is responsible: deterministic code, the language model, or a person."));
 content.push(P("The architecture follows from one product judgement: **contract work contains three different kinds of task, and each fails differently.** Reading varied language is where a language model adds value. Splitting documents, applying amendments, checking evidence and computing money must be exact and repeatable, so they are code. Deciding what the contract means is an accountable act, so it belongs to a named person."));
 
 content.push(H2("3.1  Technical decisions and their reasoning"));
 content.push(table([1900, 3700, 2600, 1546], ["Choice", "Why we chose it", "What we rejected", "Status"], [
-  ["Python for document processing and business logic", "One language covers PDF text extraction, data handling, date arithmetic and tests. Calculations become small pure functions that are easy to unit-test and to read in review.", "A mixed stack (JavaScript front end plus a Python service): more moving parts for an MVP.", [[tag("design")]]],
-  ["Streamlit for the MVP interface", "A working review screen in hours, runnable locally with one command, so evaluators can click through the real flow. Our effort goes into product logic, not front-end plumbing.", "A custom React app: better UX control, but days of work that test front-end skill, not product judgement.", [[tag("design")]]],
-  ["LLM for contractual language", "Clauses vary in wording; a model turns them into typed fields. One call per clause keeps errors local, makes outputs citeable, and lets a changed clause be re-run alone.", "Regex-only extraction (brittle beyond the sample); whole-document prompting (harder to trace, more cross-clause mistakes).", [[tag("awaiting")], "D18"]],
-  ["Deterministic Python for money and dates", "Same inputs, same answer, every time. Each result shows its formula and clause, so finance can re-perform it on a calculator.", "Letting the model compute amounts (see 3.2).", [[tag("approved")], "D15, D17; mechanics D20 awaiting"]],
+  ["Python for document processing and business logic", "One language covers PDF text extraction, data handling, date arithmetic and tests. Calculations become small pure functions that are easy to unit-test and to read in review.", "A mixed stack (JavaScript front end plus a Python service): more moving parts for an MVP.", [[tag("built")]]],
+  ["Streamlit for the MVP interface", "A working review screen in hours, runnable locally with one command, so evaluators can click through the real flow. Our effort goes into product logic, not front-end plumbing.", "A custom React app: better UX control, but days of work that test front-end skill, not product judgement.", [[tag("built")]]],
+  ["LLM for contractual language", "Clauses vary in wording; a model turns them into typed fields. One call per clause keeps errors local, makes outputs citeable, and lets a changed clause be re-run alone.", "Regex-only extraction (brittle beyond the sample); whole-document prompting (harder to trace, more cross-clause mistakes).", [[tag("approved"), sp(), tag("built")], "D18"]],
+  ["Deterministic Python for money and dates", "Same inputs, same answer, every time. Each result shows its formula and clause, so finance can re-perform it on a calculator.", "Letting the model compute amounts (see 3.2).", [[tag("approved")], "D15, D17, D20"]],
   ["Provider-agnostic LLM (Groq, Gemini)", "No lock-in, no paid dependency; switching provider is an environment variable. The same validation applies whichever model answers.", "A single vendor SDK wired through the code.", [[tag("approved")], "D3"]],
-  ["Demo mode without an API key", "Any evaluator can run the full pipeline free and reproducibly. Output is clearly labelled as reference extractions, not model output.", "Requiring a key; or replaying recorded outputs as if live.", [[tag("approved")], "D3; mechanics D22 awaiting"]],
+  ["Demo mode without an API key", "Any evaluator can run the full pipeline free and reproducibly. Output is clearly labelled as reference extractions, not model output.", "Requiring a key; or replaying recorded outputs as if live.", [[tag("approved")], "D3, D22, D31"]],
   ["Structured obligation register", "Downstream teams act on records (dates, amounts, owners), not on paragraphs. It is the shared foundation of the platform.", "PDF summaries or a chat assistant over the contract.", [[tag("approved")], "D1, D14"]],
-  ["Document versioning and amendment tracking", "Corrigenda change money. The system must show before and after, and which document made the change.", "Overwriting clause text; asking the model to merge amendments.", [[tag("approved")], "scope D8; mechanics D18 awaiting"]],
-  ["Source-level traceability", "Each obligation carries a verbatim quote, document and page, checked by code. Review becomes \"confirm this quote\", not \"re-read the contract\".", "Trusting model output with spot checks.", [[tag("awaiting")], "D19"]],
-  ["Human-in-the-loop approval", "Approving an interpretation commits the company legally and financially, so a named person must do it. Legal-flagged items need the Legal role.", "Auto-approving \"high-confidence\" items.", [[tag("approved")], "D9, D15; role gating D23 awaiting"]],
+  ["Document versioning and amendment tracking", "Corrigenda change money. The system must show before and after, and which document made the change.", "Overwriting clause text; asking the model to merge amendments.", [[tag("approved")], "D8, D18, D26"]],
+  ["Source-level traceability", "Each obligation carries a verbatim quote, document and page, checked by code. Review becomes \"confirm this quote\", not \"re-read the contract\".", "Trusting model output with spot checks.", [[tag("approved"), sp(), tag("built")], "D19"]],
+  ["Human-in-the-loop approval", "Approving an interpretation commits the company legally and financially, so a named person must do it. Legal-flagged items need the Legal role.", "Auto-approving \"high-confidence\" items.", [[tag("approved")], "D9, D15, D23"]],
 ], { firstColBold: true }));
 content.push(gap());
 
@@ -337,7 +339,7 @@ content.push(P("If the model, rather than the rule engine, produced these figure
 
 // ---------- 4. DECISIONS ----------
 content.push(...H1("4", "Important Product Decisions and Their Rationale"));
-content.push(P("Each decision below follows the same structure: **Decision → Problem → Alternatives → Reasoning → Expected benefit → Risk**. References are to the decision log; status labels are taken from it as it stands on 7 December 2026."));
+content.push(P("Each decision below follows the same structure: **Decision → Problem → Alternatives → Reasoning → Expected benefit → Risk**. References are to the decision log; status labels are taken from it as it stands on 7 December 2026, after the Phase 4 build."));
 
 const D = (title, tags, refs, d, p, a, r, b, k, accent) => content.push(...card(title, tags, refs, [
   ["Decision", d], ["Problem", p], ["Alternatives", a], ["Reasoning", r], ["Expected benefit", b], ["Risk", k]], accent));
@@ -366,15 +368,15 @@ D("4.3  The bid-to-contract handoff as the problem to solve first", ["approved"]
   "One fix, the approved register at award, addresses several downstream failures. That is why it is the MVP.",
   "We may under-weight other handoffs. The register's date and event records are designed so later products can address them.", C.navy);
 
-D("4.4  Corrigendum handling", ["approved", "awaiting"], "Scope D8 approved; mechanics D18 awaiting ·",
-  "A corrigendum changes only the clause and the words it names. Standard wording (\"the words A are replaced by B\") is applied by code, and only if A occurs exactly once in the target clause. Non-standard wording becomes a model-parsed proposal that is not applied until a person approves it.",
+D("4.4  Corrigendum handling", ["approved", "built"], "D8, D18, D26 ·",
+  "A corrigendum changes only the clause and the words it names. Standard wording (\"the words A are replaced by B\") is applied by code, and only if A occurs exactly once in the target clause. Non-standard wording is not applied: in live mode it becomes a model-parsed proposal awaiting approval; in any mode a person can record the change by hand. The order of corrigenda comes from explicit references first, then dates. If two corrigenda change the same clause and only their numbering orders them, neither is applied until a person confirms the order (D26).",
   "Corrigendum No. 2 changes SCC 12.1 from 0.5% to 1% per week. SCC 12.3 also contains a 0.5% weekly rate, in different words (\"per week\" rather than \"for each week\"). A global find-and-replace, or a model generalising, would wrongly change SCC 12.3.",
   "Ask the model to produce the amended contract; let the contracts team update copies by hand.",
   "This is where silent error is most expensive and also most checkable. Exact-match replacement can be proven by a test; a model's merge cannot. Manual updating is what fails today.",
-  "A claim we will be able to state and test: \"Corrigendum No. 2 changes SCC 12.1 only; SCC 12.3 is unchanged.\" (Planned test; not yet run.)",
+  "A claim we can now state and test: \"Corrigendum No. 2 changes SCC 12.1 only; SCC 12.3 is unchanged.\" (Automated test passes.)",
   "Unusual drafting will not parse and falls to human review. Slower, but safe.", C.teal);
 
-D("4.5  Preserving original and amended clause versions", ["awaiting"], "Part of the Phase 3 design (D18) ·",
+D("4.5  Preserving original and amended clause versions", ["approved", "built"], "D18 ·",
   "Keep every clause version (v1 as issued, v2 after amendment) with the amending document and page. Obligations cite both.",
   "Disputes turn on what the contract said, when, and which document changed it.",
   "Overwrite the clause with the latest text.",
@@ -382,7 +384,7 @@ D("4.5  Preserving original and amended clause versions", ["awaiting"], "Part of
   "Reviewers see a before/after view; auditors see provenance; the gap between bid assumptions and the signed contract becomes visible.",
   "A slightly more complex data model; acceptable because the number of versions per clause is small.", C.teal);
 
-D("4.6  Separating AI interpretation, deterministic calculation and human approval", ["approved", "awaiting"], "Principle D15, D17 approved; pipeline D18 awaiting ·",
+D("4.6  Separating AI interpretation, deterministic calculation and human approval", ["approved", "built"], "D15, D17, D18 ·",
   "Tag every output as [AI] draft, [Calc] or [Human]. Nothing is contractual until it is [Human].",
   "Users cannot tell a model's reading from a calculated figure from an approved decision, which leads to over-trust or blanket distrust.",
   "A single \"confidence score\"; AI end-to-end with spot checks.",
@@ -390,31 +392,31 @@ D("4.6  Separating AI interpretation, deterministic calculation and human approv
   "Clear accountability; easier adoption by legal and finance, who need to know what they are signing.",
   "More review effort. Mitigated by keeping each review card small and specific.", C.navy);
 
-D("4.7  Evidence-based extraction", ["awaiting"], "D19 ·",
+D("4.7  Evidence-based extraction", ["approved", "built"], "D19 ·",
   "Every obligation carries a verbatim quote, document and page. Code checks that the quote appears in the clause, that every number appears in the source, and that every reference resolves. Failures block approval.",
   "Language models can produce plausible text or numbers the source does not support.",
   "Trust and spot-check; use a second model as a judge.",
   "A second model shares the same failure mode. A string-and-number check is cheap, deterministic and catches the most dangerous error class: invented numbers. It also turns the reviewer's job into confirming a quote rather than re-reading the contract.",
   "Faster, more reliable review; missing references (e.g. Annexure P-3) surface automatically.",
-  "Valid wording such as \"18 (eighteen) months\" could be falsely flagged; normalisation is planned and the reviewer can edit.", C.navy);
+  "Valid wording such as \"18 (eighteen) months\" could be falsely flagged; number parsing handles it (tested) and the reviewer can edit.", C.navy);
 
-D("4.8  Calculations use approved inputs only", ["awaiting"], "D20 ·",
-  "The rule engine reads parameters from approved obligations. Any result that depends on an unapproved item is labelled \"Preview\" and excluded from export.",
+D("4.8  Calculations use approved inputs only", ["approved", "built"], "D20 ·",
+  "The rule engine reads parameters from the obligations in the register. Any result that depends on an unapproved item is labelled \"Preview\". Export contains approved obligations only.",
   "With hard-coded constants, an approved corrigendum may never reach the numbers; with unlabelled drafts, an unreviewed guess may.",
   "Constants per contract; calculations on drafts without labels.",
   "This ties numbers to decisions: approve the amended SCC 12.1 once and every LD figure updates. The preview label lets people explore before approval without mistaking it for a final figure.",
   "Consistent numbers across teams; an auditable link from each figure to an approved clause.",
   "Users may ignore the preview label; previews are therefore never exported.", C.navy);
 
-D("4.9  Rule-based risk identification", ["awaiting"], "D21 ·",
-  "Identify risks with named rules (R01–R12), each with a severity band and a routed owner, rather than an AI risk score.",
+D("4.9  Rule-based risk identification", ["approved", "built"], "D21; R13–R14 pending (D33) ·",
+  "Identify risks with named rules (R01–R12, plus R13 and R14 added during the build), each with a severity band and a routed owner, rather than an AI risk score.",
   "A risk list is only useful if specific people act on it.",
   "A model-written risk narrative; a single numeric risk score.",
   "An opaque score invites blind trust or dismissal. A named rule with clause citations answers \"why is this high?\", routes to the right owner (legal, treasury, site), and can be tested against Appendix B.",
   "Explainable, testable, actionable risk lists.",
   "Rules catch only patterns we anticipated. Model suggestions could be added later, labelled [AI].", C.navy);
 
-D("4.10  Legal review for sensitive clauses", ["approved", "awaiting"], "D9 approved; role gating D23 awaiting ·",
+D("4.10  Legal review for sensitive clauses", ["approved", "built"], "D9, D23 ·",
   "Route clause interactions with legal consequence to Legal; only a Legal-role reviewer can approve them. The tool asserts no interpretation.",
   "SCC 12.3 applies milestone LD \"in addition to\" SCC 12.1 and says the SCC 12.1 ceiling \"shall not apply\". SCC 26.1 caps the contractor's total liability at 100% of CP. Whether SCC 26.1 bounds SCC 12.3 is a legal question.",
   "Let the tool pick the \"most likely\" reading; let the contracts manager decide alone.",
@@ -422,7 +424,7 @@ D("4.10  Legal review for sensitive clauses", ["approved", "awaiting"], "D9 appr
   "Interpretations are made, and recorded, by the people accountable for them.",
   "Legal becomes a bottleneck. Mitigated by routing only flagged items.", C.red);
 
-D("4.11  An honest demo mode", ["approved", "awaiting"], "Demo mode D3 approved; mechanics D22 awaiting ·",
+D("4.11  An honest demo mode", ["approved", "built"], "D3, D22, D31 ·",
   "Without an API key, the app runs on hand-written reference extractions for the Appendix B clauses, clearly labelled. Unknown text gets no output; live mode never silently falls back to demo; demo accuracy is never reported.",
   "Evaluators need to run the prototype for free, but a demo can easily overstate what a model does.",
   "Require a key; replay recorded outputs as if live; fall back silently when the API fails.",
@@ -430,7 +432,7 @@ D("4.11  An honest demo mode", ["approved", "awaiting"], "Demo mode D3 approved;
   "Free, reproducible and trustworthy.",
   "The demo may look less \"intelligent\". We accept that: claims must match the implementation.", C.navy);
 
-D("4.12  Deferring enterprise features", ["approved", "awaiting"], "D4 approved; MVP scope (Phase 3) awaiting ·",
+D("4.12  Deferring enterprise features", ["approved"], "D4, D30 ·",
   "Exclude from the MVP: OCR for scanned PDFs, multi-contract portfolio, GCC parsing, single sign-on and role-based access, ERP integration, vector databases and agent frameworks. Host only after the local MVP is stable.",
   "The brief allows about 3–4 hours (stop at 5). Breadth would dilute depth.",
   "Build a broad platform shell with many thin features.",
@@ -444,24 +446,25 @@ content.push(H2("5.1  Why contractual interpretation needs human verification"))
 content.push(P("A contract is not a dataset with one correct reading. Clauses interact (\"notwithstanding\", \"in addition to\", \"shall not apply\"), cite documents that may be missing, and leave methods unstated. A wrong reading has financial and legal consequences that land on people, not software. So the product makes human verification **fast and focused** rather than removing it: it does the reading, arithmetic and cross-referencing, and asks a person to confirm a short, cited card."));
 
 content.push(H2("5.2  How the design controls the main risks"));
-content.push(table([2300, 5600, 1846], ["Risk", "How it is controlled in the design", "Status"], [
-  ["Hallucinated text or numbers", "Quote must appear verbatim in the clause; every number must appear in the source; failures block approval.", [[tag("planned")]]],
-  ["Missing documents", "Reference resolution flags anything cited but not supplied (Annexure P-3). Dependent calculations refuse to run rather than guess.", [[tag("planned")]]],
-  ["Ambiguous deadlines", "Each rule needs explicit parameters. SCC 12.3 lacks \"or part thereof\", so the reviewer chooses rounding (default round-up, labelled). Dates on planned rather than actual events are labelled \"planned\". Calendar-month arithmetic is a shown assumption (A11).", [[tag("planned")], [tag("assumption")]]],
-  ["Conflicting clauses", "Relationships (overrides, disapplies, in addition to) are recorded as typed links and flagged; never resolved by the tool.", [[tag("planned")]]],
-  ["Scanned or unreadable pages", "Detected and listed under \"what this run could not do\". OCR is out of MVP scope.", [[tag("planned")]]],
-  ["Provider outage or invalid output", "Retry, then mark that clause as failed; other clauses continue; no silent fallback to demo data.", [[tag("planned")]]],
+content.push(table([2300, 5600, 1846], ["Risk", "How it is controlled", "Status"], [
+  ["Hallucinated text or numbers", "Quote must appear verbatim in the clause; every number must appear in the source; failures block approval.", [[tag("built")]]],
+  ["Missing documents", "Reference resolution flags anything cited but not supplied (Annexure P-3). Dependent calculations refuse to run rather than guess.", [[tag("built")]]],
+  ["Ambiguous deadlines", "Each rule needs explicit parameters. SCC 12.3 lacks \"or part thereof\", so **no default is applied**: both readings are shown until a reviewer records a choice (D25). Dates on planned rather than actual events are labelled \"planned\". Calendar-month arithmetic is a shown assumption (A11).", [[tag("built")], [tag("assumption")]]],
+  ["Conflicting clauses", "Relationships (overrides, disapplies, in addition to) are recorded as typed links and flagged; never resolved by the tool.", [[tag("built")]]],
+  ["Scanned or unreadable pages", "Detected and listed under \"what this run could not do\". OCR is out of MVP scope.", [[tag("built")]]],
+  ["Provider outage or invalid output", "Retry, then mark that clause as failed; other clauses continue; no silent fallback to demo data.", [[tag("built")], "mocked HTTP only"]],
+  ["Wrong corrigendum order", "Explicit references, then dates; if two corrigenda change the same clause and only numbering orders them, nothing is applied until a person confirms the order (D26). Precedence rules are labelled as contract-based or as assumptions (D27).", [[tag("built")]]],
 ], { firstColBold: true }));
 content.push(gap());
 
 content.push(H2("5.3  Three clauses that show why judgement stays with people"));
 content.push(...callout("SCC 12.3 and SCC 26.1: liability interaction, flagged for legal review", [
   "**Facts from the clauses.** SCC 12.3 imposes milestone LD of 0.5% of CP per week for late mechanical completion (14 months from LOA), \"in addition to\" SCC 12.1, and states that the SCC 12.1 ceiling \"shall not apply\". SCC 26.1 caps the contractor's total liability at 100% of CP, except for fraud or wilful misconduct.",
-  "**Why legal review.** Whether the aggregate cap in SCC 26.1 bounds milestone LD under SCC 12.3 depends on how the clauses are construed together, which is a legal judgement. **The tool states no interpretation**: it computes SCC 12.3 exposure without applying any cap, shows the legal flag on every such figure, and routes the item to a Legal-role reviewer (D9; role gating D23 awaiting).",
+  "**Why legal review.** Whether the aggregate cap in SCC 26.1 bounds milestone LD under SCC 12.3 depends on how the clauses are construed together, which is a legal judgement. **The tool states no interpretation**: it computes SCC 12.3 exposure without applying any cap, shows the legal flag on every such figure, and routes the item to a Legal-role reviewer (D9, D23).",
 ], C.red, C.redFill));
 content.push(...callout("SCC 7.2: advance recovery needs an explicit assumption", [
   "**Facts from the clause.** A mobilisation advance of up to 10% of CP at 10% simple interest per year, recovered from running bills starting when 10% of CP has been billed and ending when 80% has been billed.",
-  "**What is missing.** The clause does not say how much is recovered from each bill. We assume **pro-rata recovery across the 10–80% band (A3)**: illustratively, ₹10 Cr recovered over a ₹70 Cr band, about 14.3% of each rupee billed in it. Equal instalments or front-loaded recovery would give the same total but different per-bill amounts. The interest basis (outstanding balance, actual/365) is also assumed (A10).",
+  "**What is missing.** The clause does not say how much is recovered from each bill. We assume **pro-rata recovery across the 10–80% band (A3)**: illustratively, ₹10 Cr recovered over a ₹70 Cr band, about 14.3% of each rupee billed in it. Equal instalments or front-loaded recovery would give the same total but different per-bill amounts. The clause also gives the interest rate but not the base. The tool assumes **interest on the outstanding (unrecovered) balance**, actual/365 (A10), shows the balance for every period, and shows the full-advance reading beside it (D28). On an illustrative profile of 18 equal monthly bills, the two readings give about ₹0.72 Cr and ₹1.25 Cr of interest.",
   "**Why it must be explicit.** A billing engineer checking the client's deduction must know the expected figure rests on an assumption. Otherwise the company might dispute a correct deduction. Every output using it carries the A3 label (D10).",
 ], C.purple, C.purpleFill));
 content.push(...callout("Annexure P-3: why plate price variation cannot be calculated", [
@@ -470,28 +473,31 @@ content.push(...callout("Annexure P-3: why plate price variation cannot be calcu
 ], C.amber, C.amberFill));
 
 content.push(H2("5.4  Validation strategy using Appendix B"));
-content.push(new Paragraph({ children: [tag("planned"), sp(2), tag("notbuilt"), new TextRun({ text: "  These are planned test cases. None has been written or run.", size: 16, color: C.muted, font: BODY })], spacing: { after: 120 } }));
+content.push(new Paragraph({ children: [tag("built"), new TextRun({ text: "  All rows below are automated tests that pass (74 tests in total, 7 December 2026).", size: 16, color: C.muted, font: BODY })], spacing: { after: 120 } }));
 content.push(P("Appendix B is our primary test set (D7): fictional, publishable and full of deliberate traps. Expected results come from the clause text; dates assume an illustrative LOA of 1 January 2027."));
-content.push(table([2100, 4100, W - 6200], ["Area", "Planned test", "Expected result (from clause text)"], [
+content.push(table([2100, 4100, W - 6200], ["Area", "Test", "Expected result (from clause text), confirmed by the test"], [
   ["Segmentation", "Find every clause with its page", "14 SCC clauses plus Corrigendum No. 2, each with document and page"],
   ["Corrigendum scope", "Apply Corrigendum No. 2", "SCC 12.1 v2 reads \"1% of the Contract Price for each week\"; **SCC 12.3 text unchanged**; v1 retained"],
   ["Amendment failure", "Replaced words not found, or found twice", "Amendment fails visibly; original text kept"],
   ["LD (SCC 12.1, amended)", "1, 7 and 8 days late; 6 and 12 weeks late", "1, 1 and 2 weeks (\"or part thereof\"); 6% of CP; capped at 10% of CP"],
-  ["Milestone LD (SCC 12.3)", "Compute exposure", "No SCC 12.1 cap applied; legal flag present"],
+  ["Milestone LD (SCC 12.3)", "Compute exposure", "No SCC 12.1 cap applied; legal flag present; for part weeks, both readings shown until a reviewer chooses"],
+  ["Corrigendum order", "Dated, undated and cross-referencing corrigenda", "Order by reference, then date; same-clause changes ordered only by number wait for a person"],
+  ["Advance interest (A10)", "Interest over a billing plan", "Outstanding balance shown per period; alternative full-advance reading shown"],
   ["Key dates", "Planned dates from LOA", "PBG due 22 Jan 2027; MC 1 Mar 2028; completion 1 Jul 2028; DLP end 1 Sep 2029; PBG valid to 30 Nov 2029"],
   ["Advance recovery (A3)", "Recovery over a billing plan", "Starts at 10% billed, completes at 80%, totals the advance; assumption label present"],
   ["Grounding", "Invented quote or number; missing annexure", "Approval blocked; Annexure P-3 flagged"],
   ["Review rules", "Contracts manager approves a legal-flagged item", "Refused; only approved items exported"],
   ["Demo mode", "Unknown clause text", "No output; \"not available in demo mode\""],
+  ["Live providers", "Mocked Groq/Gemini responses", "Request format, retry on 429/5xx, clause marked failed, no demo fallback"],
 ], { firstColBold: true }));
 content.push(gap());
-content.push(...callout("Actual test results", ["**None yet.** Tests will be written in Phase 4 and run in Phase 5; passes and failures, including the failure cases the brief asks for, will be reported as they are. Live-model accuracy will come only from runs scored against a gold set, never from demo mode."], C.red, C.redFill));
+content.push(...callout("Actual test results", ["**74 passed, 0 failed** (pytest, about 2 seconds, no network). This includes an automated UI test that loads the sample, checks that a Contracts Manager cannot approve the legal-flagged SCC 12.3 item, and approves it as Legal.", "**Not yet done:** the Phase 5 write-up of failure cases (the failing variants exist and are tested), live runs against real model APIs, and a gold-set accuracy score. **No model-accuracy figure is claimed.**"], C.red, C.redFill));
 
 content.push(H2("5.5  Business risks and limitations"));
 content.push(bullet("**Unproven value.** Every value statement is exposure arithmetic or a target; savings must be measured in a pilot (D11)."));
 content.push(bullet("**Over-trust** of a tidy register; countered by approval gating, provenance tags and the \"could not do\" list."));
 content.push(bullet("**Alert fatigue,** mainly for Claim Notice Guard; false positives are a guardrail metric."));
-content.push(bullet("**Document variety.** Scanned PDFs, odd numbering and non-Indian contract forms (A2) will defeat MVP parsing; shown as planned failures."));
+content.push(bullet("**Document variety.** Scanned PDFs, odd numbering and non-Indian contract forms (A2) will defeat MVP parsing. The app shows these as failures, demonstrated on generated variants."));
 
 // ---------- 6. ROADMAP ----------
 content.push(...H1("6", "Roadmap and Conclusion"));
@@ -500,8 +506,8 @@ content.push(H2("6.1  Development roadmap"));
 content.push(table([2300, 4400, 3046], ["Phase", "Purpose and output", "Status (7 Dec 2026)"], [
   ["1. Requirements and strategy", "Requirements checklist; analysis of the Appendix B traps; revised three-product strategy", [[tag("approved")]]],
   ["2. Process mapping and prioritisation", "Eight-stage map; critical handoff; three products with value, effort, risk and metrics; deferrals; shared-data plan", [[tag("approved")]]],
-  ["3. Prototype architecture and design", "Schema, amendment rules, rule engine, risk library, review workflow, screens, error handling, test plan", [[tag("awaiting")], "Design complete; D18–D23 pending"]],
-  ["4. Working implementation", "Streamlit app, extraction pipeline, rule engine, demo and live providers, pytest suite", [[tag("planned")]]],
+  ["3. Prototype architecture and design", "Schema, amendment rules, rule engine, risk library, review workflow, screens, error handling, test plan", [[tag("approved")], "Approved with safeguards D25–D31"]],
+  ["4. Working implementation", "Streamlit app, extraction pipeline, rule engine, demo and live providers, pytest suite", [[tag("built")], "74 tests pass"]],
   ["5. Testing and validation", "Run tests on Appendix B; demonstrate failure cases; record what changes would fix them", [[tag("planned")]]],
   ["6. Final submission", "Official four-page document (PDF + DOCX) and repository link; every claim checked against code and tests", [[tag("planned")]]],
 ], { firstColBold: true }));
@@ -531,14 +537,14 @@ content.push(gap());
 content.push(H2("6.4  Conclusion"));
 content.push(P("We chose to start where information is lost first and where its loss costs most: the handover of the contract from the bid team to the project team. Instead of eight tools that each read the contract differently, we propose one approved record that every stage can trust, and two products that turn that record into protected claims and verified bills."));
 content.push(P("The design deliberately limits what AI does. A language model reads clauses into structured drafts; deterministic code applies amendments and calculates every date and amount; named people approve interpretations, with legal questions routed to Legal. Assumptions are labelled, missing documents are flagged instead of filled, and value is expressed as contract-derived exposure plus a plan to measure it, not as invented savings."));
-content.push(P("At the time of writing, the strategy (Phases 1–2) is approved, the prototype design (Phase 3) awaits approval, and nothing has yet been built or tested. The next phases will show whether the design holds up on Appendix B, including where it fails."));
+content.push(P("At the time of writing, the strategy (Phases 1–2) and the prototype design (Phase 3) are approved. The MVP (Phase 4) is built and its 74 automated tests pass on Appendix B, including tests of the cases where it fails safely. The live model providers have not yet been run against real APIs, and no accuracy or savings figure is claimed."));
 
 content.push(H2("About this report"));
-content.push(P("Prepared from the project's own records: the assignment brief, the Phase 1–3 documents and the decision log (D1–D23, assumptions A1–A14). It was drafted with an AI assistant (Claude Code) and reviewed against those records; decisions are the candidate's, as recorded in the decision log. The official four-page submission has not yet been written; when it is (Phase 6), this report will be re-checked against it for consistency.", { size: 18, color: C.muted }));
+content.push(P("Prepared from the project's own records: the assignment brief, the Phase 1–4 documents, the decision log (D1–D35), the assumptions register (A1–A18) and the Phase 4 test run. It was drafted with an AI assistant (Claude Code) and reviewed against those records; decisions are the candidate's, as recorded in the decision log. The official four-page submission has not yet been written; when it is (Phase 6), this report will be re-checked against it for consistency.", { size: 18, color: C.muted }));
 
 // ---------- APPENDIX ----------
 content.push(...H1("A", "Appendix: Decision Log Status"));
-content.push(P("Copied from DECISIONS.md as of 7 December 2026. D18–D23 are proposals from the Phase 3 design and have **not** been approved."));
+content.push(P("Copied from DECISIONS.md as of 7 December 2026. D18–D23 were approved with safeguards D25–D31. D33–D35 were added during the build and have **not** been approved."));
 const logRows = [
   ["D1", "Three products: Contract Obligation Register (prototype), Claim Notice Guard, Running-Bill Deduction Check", "approved"],
   ["D2", "Defer Procurement Compliance Checker", "approved"],
@@ -557,12 +563,24 @@ const logRows = [
   ["D15", "AI excluded from bid/no-bid and price, design sign-off, PO award, weld/NDT acceptance, safety go/no-go, payable amounts", "approved"],
   ["D16", "Claim-notice examples separate the contractual requirement from the possible legal consequence", "approved"],
   ["D17", "₹ figures labelled as illustrative exposure; outputs tagged [AI] / [Calc] / [Human]", "approved"],
-  ["D18", "Deterministic segmentation and corrigendum application; LLM only for clause interpretation (always draft)", "awaiting"],
-  ["D19", "Grounding validation (quote, numbers, references); failures block approval", "awaiting"],
-  ["D20", "Rule engine reads approved parameters only; otherwise \"preview\"", "awaiting"],
-  ["D21", "Risks from a transparent rule library (R01–R12), not an AI score", "awaiting"],
-  ["D22", "Demo mode from reference extractions keyed to clause text; no fabrication; no silent fallback; no demo accuracy claims", "awaiting"],
-  ["D23", "Legal-flagged items need the Legal role; SCC 12.3 rounding left to the reviewer", "awaiting"],
+  ["D18", "Deterministic segmentation and corrigendum application; LLM only for clause interpretation (always draft)", "approved"],
+  ["D19", "Grounding validation (quote, numbers, references); failures block approval", "approved"],
+  ["D20", "Rule engine reads approved parameters only; otherwise \"preview\"", "approved"],
+  ["D21", "Risks from a transparent rule library (R01–R12), not an AI score", "approved"],
+  ["D22", "Demo mode from reference extractions keyed to clause text; no fabrication; no silent fallback; no demo accuracy claims", "approved"],
+  ["D23", "Legal-flagged items need the Legal role; SCC 12.3 rounding left to the reviewer", "approved"],
+  ["D24", "Produce this supplementary report, separate from the official four-page submission", "approved"],
+  ["D25", "SCC 12.3 part-week rounding: reviewer chooses; no default; both readings shown until then", "approved"],
+  ["D26", "Corrigendum order: explicit references, then dates, then numbering (labelled); numbering-only same-clause changes wait for a person", "approved"],
+  ["D27", "Precedence rules labelled as contract-based or as assumptions", "approved"],
+  ["D28", "Advance interest shows the outstanding-balance assumption and the alternative reading", "approved"],
+  ["D29", "Two fictional sample PDFs generated from Appendix B; the original assignment PDF is not published", "approved"],
+  ["D30", "All Must features before optional live LLM integrations", "approved"],
+  ["D31", "Live and demo modes separate; no silent fallback", "approved"],
+  ["D32", "Phase 4: build the working MVP", "approved"],
+  ["D33", "Added during the build: risk rules R13 and R14; assumptions A15–A18", "awaiting"],
+  ["D34", "SCC 12.3 whole-week delays show one figure (both readings agree)", "awaiting"],
+  ["D35", "A person can record an amendment manually for wording the parser cannot read", "awaiting"],
 ];
 content.push(table([800, 6700, 2246], ["ID", "Decision", "Status"], logRows.map(([id, d, s]) => [id, d, [[tag(s)]]]), { firstColBold: true }));
 

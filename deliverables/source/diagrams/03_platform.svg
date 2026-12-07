@@ -3,8 +3,8 @@
 <rect x="30" y="190" width="230" height="120" rx="8" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
 <text x="145" y="240.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Contract PDFs</text>
 <text x="145" y="263.4" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1F3A5F" text-anchor="middle">+ corrigenda</text>
-<defs><marker id="m3697" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4A5568"/></marker></defs>
-<line x1="262" y1="250" x2="352" y2="250" stroke="#4A5568" stroke-width="2.5" marker-end="url(#m3697)"/>
+<defs><marker id="m1653" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4A5568"/></marker></defs>
+<line x1="262" y1="250" x2="352" y2="250" stroke="#4A5568" stroke-width="2.5" marker-end="url(#m1653)"/>
 <rect x="355" y="150" width="470" height="200" rx="14" fill="#1F3A5F" stroke="#1F3A5F" stroke-width="1.5"/>
 <text x="590" y="196" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1 · Contract Intelligence Engine</text>
 <text x="590" y="226" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#CFE3E2" text-anchor="middle">Contract Obligation Register</text>
@@ -23,15 +23,15 @@
 <text x="1290" y="362.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#4A5568" text-anchor="middle">certified RA bills re-checked against approved rules:</text>
 <text x="1290" y="381.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#4A5568" text-anchor="middle">retention, advance recovery, wastage, LD;</text>
 <text x="1290" y="401.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#4A5568" text-anchor="middle">discrepancies raised by a person</text>
-<defs><marker id="p9196" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2E7D7A"/></marker></defs>
-<path d="M827,210 C920,210 920,135 1006,135" fill="none" stroke="#2E7D7A" stroke-width="2.5" marker-end="url(#p9196)"/>
-<defs><marker id="p9196" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2E7D7A"/></marker></defs>
-<path d="M827,290 C920,290 920,365 1006,365" fill="none" stroke="#2E7D7A" stroke-width="2.5" marker-end="url(#p9196)"/>
+<defs><marker id="p1344" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2E7D7A"/></marker></defs>
+<path d="M827,210 C920,210 920,135 1006,135" fill="none" stroke="#2E7D7A" stroke-width="2.5" marker-end="url(#p1344)"/>
+<defs><marker id="p1344" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2E7D7A"/></marker></defs>
+<path d="M827,290 C920,290 920,365 1006,365" fill="none" stroke="#2E7D7A" stroke-width="2.5" marker-end="url(#p1344)"/>
 <text x="915" y="250" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#2E7D7A" text-anchor="middle">reads approved</text>
 <text x="915" y="268" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#2E7D7A" text-anchor="middle">obligations</text>
 <rect x="355" y="420" width="470" height="100" rx="8" fill="#FFFFFF" stroke="#6B7785" stroke-width="1.5" stroke-dasharray="7,5"/>
 <text x="590" y="458" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#6B7785" text-anchor="middle">Procurement Compliance Checker</text>
 <text x="590" y="486" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#6B7785" text-anchor="middle">deferred: needs PO, vendor and spec data</text>
-<defs><marker id="m9165" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
-<line x1="590" y1="352" x2="590" y2="416" stroke="#6B7785" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#m9165)"/>
+<defs><marker id="m2396" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
+<line x1="590" y1="352" x2="590" y2="416" stroke="#6B7785" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#m2396)"/>
 </svg>

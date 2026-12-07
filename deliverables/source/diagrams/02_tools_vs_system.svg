@@ -43,20 +43,20 @@
 <rect x="607" y="426" width="106" height="44" rx="4" fill="#FBF3E4" stroke="#B7791F" stroke-width="1"/>
 <text x="660" y="444.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">own copy of</text>
 <text x="660" y="459.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#B7791F" text-anchor="middle">clauses &amp; dates</text>
-<defs><marker id="m3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
-<line x1="212" y1="186" x2="233" y2="186" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m3657)"/>
-<defs><marker id="m3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
-<line x1="387" y1="186" x2="408" y2="186" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m3657)"/>
-<defs><marker id="m3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
-<line x1="562" y1="186" x2="583" y2="186" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m3657)"/>
-<defs><marker id="m3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
-<line x1="212" y1="406" x2="233" y2="406" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m3657)"/>
-<defs><marker id="m3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
-<line x1="387" y1="406" x2="408" y2="406" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m3657)"/>
-<defs><marker id="m3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
-<line x1="562" y1="406" x2="583" y2="406" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m3657)"/>
-<defs><marker id="p3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
-<path d="M590,272 C590,320 135,310 135,366" fill="none" stroke="#A23B3B" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#p3657)"/>
+<defs><marker id="m6128" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<line x1="212" y1="186" x2="233" y2="186" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m6128)"/>
+<defs><marker id="m6128" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<line x1="387" y1="186" x2="408" y2="186" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m6128)"/>
+<defs><marker id="m6128" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<line x1="562" y1="186" x2="583" y2="186" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m6128)"/>
+<defs><marker id="m6128" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<line x1="212" y1="406" x2="233" y2="406" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m6128)"/>
+<defs><marker id="m6128" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<line x1="387" y1="406" x2="408" y2="406" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m6128)"/>
+<defs><marker id="m6128" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<line x1="562" y1="406" x2="583" y2="406" stroke="#A23B3B" stroke-width="1.5" marker-end="url(#m6128)"/>
+<defs><marker id="p6128" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<path d="M590,272 C590,320 135,310 135,366" fill="none" stroke="#A23B3B" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#p6128)"/>
 <text x="400" y="588" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#A23B3B" text-anchor="middle" font-style="italic">Email, spreadsheets and re-keying between teams; amendments reach some copies, not all</text>
 <rect x="820" y="20" width="760" height="600" rx="14" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="2"/>
 <text x="1200" y="66" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#1F3A5F" text-anchor="middle">One connected system</text>

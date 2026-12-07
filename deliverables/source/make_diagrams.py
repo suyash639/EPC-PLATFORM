@@ -179,7 +179,7 @@ def architecture():
         s.rect(20, y, 12, 150, fill=col, stroke=col, rx=4)
         s.text(50, y + 34, name, 17, "bold", col, "start")
         s.text(50, y + 58, tag, 14, "normal", col, "start")
-    s.text(800, 50, "Contract Intelligence Engine: proposed processing flow (design; not yet implemented)", 20, "bold", NAVY)
+    s.text(800, 50, "Contract Intelligence Engine: processing flow (as built in the Phase 4 MVP)", 20, "bold", NAVY)
     steps = [  # (label lines, lane index, x)
         (["1 Ingest PDF", "text + page no."], 0, 290), (["2 Split into", "clauses (regex)"], 0, 460),
         (["3 Apply", "corrigenda"], 0, 630), (["4 Extract typed", "obligations"], 1, 800),
@@ -213,9 +213,9 @@ def roadmap():
     s.text(30, 40, "Assignment phases (status as of 7 December 2026)", 18, "bold", NAVY, "start")
     phases = [("1", "Requirements", "& strategy", "Complete · approved", GREEN),
               ("2", "Process map", "& prioritisation", "Complete · approved", GREEN),
-              ("3", "Prototype", "design", "Awaiting approval", AMBER),
-              ("4", "Working", "implementation", "Not started", MUTED),
-              ("5", "Testing &", "validation", "Not started", MUTED),
+              ("3", "Prototype", "design", "Complete · approved", GREEN),
+              ("4", "Working", "implementation", "Built · 74 tests pass", AMBER),
+              ("5", "Testing &", "validation", "Next", MUTED),
               ("6", "Final four-page", "submission", "Not started", MUTED)]
     w, h, x0, y = 250, 110, 30, 70
     for i, (n, a, b, st, col) in enumerate(phases):

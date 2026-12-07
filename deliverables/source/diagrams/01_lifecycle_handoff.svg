@@ -5,47 +5,47 @@
 <text x="54" y="179" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
 <text x="118.0" y="210.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Tender</text>
 <text x="118.0" y="232.1" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#FFFFFF" text-anchor="middle">&amp; bid</text>
-<defs><marker id="m9165" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
-<line x1="208" y1="202.0" x2="222" y2="202.0" stroke="#6B7785" stroke-width="2" marker-end="url(#m9165)"/>
+<defs><marker id="m2396" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
+<line x1="208" y1="202.0" x2="222" y2="202.0" stroke="#6B7785" stroke-width="2" marker-end="url(#m2396)"/>
 <rect x="224" y="150" width="176" height="104" rx="8" fill="#1F3A5F" stroke="#1F3A5F" stroke-width="1.5"/>
 <circle cx="248" cy="174" r="14" fill="#2E7D7A" stroke="none"/>
 <text x="248" y="179" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
 <text x="312.0" y="210.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Contract</text>
 <text x="312.0" y="232.1" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#FFFFFF" text-anchor="middle">award</text>
-<defs><marker id="m9165" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
-<line x1="402" y1="202.0" x2="416" y2="202.0" stroke="#6B7785" stroke-width="2" marker-end="url(#m9165)"/>
+<defs><marker id="m2396" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
+<line x1="402" y1="202.0" x2="416" y2="202.0" stroke="#6B7785" stroke-width="2" marker-end="url(#m2396)"/>
 <rect x="418" y="150" width="176" height="104" rx="8" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
 <circle cx="442" cy="174" r="14" fill="#1F3A5F" stroke="none"/>
 <text x="442" y="179" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
 <text x="506.0" y="218" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Engineering</text>
-<defs><marker id="m9165" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
-<line x1="596" y1="202.0" x2="610" y2="202.0" stroke="#6B7785" stroke-width="2" marker-end="url(#m9165)"/>
+<defs><marker id="m2396" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
+<line x1="596" y1="202.0" x2="610" y2="202.0" stroke="#6B7785" stroke-width="2" marker-end="url(#m2396)"/>
 <rect x="612" y="150" width="176" height="104" rx="8" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
 <circle cx="636" cy="174" r="14" fill="#1F3A5F" stroke="none"/>
 <text x="636" y="179" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
 <text x="700.0" y="218" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Procurement</text>
-<defs><marker id="m9165" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
-<line x1="790" y1="202.0" x2="804" y2="202.0" stroke="#6B7785" stroke-width="2" marker-end="url(#m9165)"/>
+<defs><marker id="m2396" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
+<line x1="790" y1="202.0" x2="804" y2="202.0" stroke="#6B7785" stroke-width="2" marker-end="url(#m2396)"/>
 <rect x="806" y="150" width="176" height="104" rx="8" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
 <circle cx="830" cy="174" r="14" fill="#1F3A5F" stroke="none"/>
 <text x="830" y="179" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">5</text>
 <text x="894.0" y="210.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Shop</text>
 <text x="894.0" y="232.1" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">fabrication</text>
-<defs><marker id="m9165" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
-<line x1="984" y1="202.0" x2="998" y2="202.0" stroke="#6B7785" stroke-width="2" marker-end="url(#m9165)"/>
+<defs><marker id="m2396" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
+<line x1="984" y1="202.0" x2="998" y2="202.0" stroke="#6B7785" stroke-width="2" marker-end="url(#m2396)"/>
 <rect x="1000" y="150" width="176" height="104" rx="8" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
 <circle cx="1024" cy="174" r="14" fill="#1F3A5F" stroke="none"/>
 <text x="1024" y="179" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">6</text>
 <text x="1088.0" y="210.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Site</text>
 <text x="1088.0" y="232.1" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">construction</text>
-<defs><marker id="m9165" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
-<line x1="1178" y1="202.0" x2="1192" y2="202.0" stroke="#6B7785" stroke-width="2" marker-end="url(#m9165)"/>
+<defs><marker id="m2396" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
+<line x1="1178" y1="202.0" x2="1192" y2="202.0" stroke="#6B7785" stroke-width="2" marker-end="url(#m2396)"/>
 <rect x="1194" y="150" width="176" height="104" rx="8" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
 <circle cx="1218" cy="174" r="14" fill="#1F3A5F" stroke="none"/>
 <text x="1218" y="179" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">7</text>
 <text x="1282.0" y="218" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="middle">Commissioning</text>
-<defs><marker id="m9165" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
-<line x1="1372" y1="202.0" x2="1386" y2="202.0" stroke="#6B7785" stroke-width="2" marker-end="url(#m9165)"/>
+<defs><marker id="m2396" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
+<line x1="1372" y1="202.0" x2="1386" y2="202.0" stroke="#6B7785" stroke-width="2" marker-end="url(#m2396)"/>
 <rect x="1388" y="150" width="176" height="104" rx="8" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="1.5"/>
 <circle cx="1412" cy="174" r="14" fill="#1F3A5F" stroke="none"/>
 <text x="1412" y="179" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">8</text>
@@ -54,35 +54,35 @@
 <rect x="199.0" y="134" width="32" height="136" rx="10" fill="none" stroke="#A23B3B" stroke-width="3" stroke-dasharray="7,5"/>
 <text x="30" y="58" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#A23B3B" text-anchor="start">Critical handoff: bid team → project team (Stage 1 → Stage 2)</text>
 <text x="30" y="84" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#4A5568" text-anchor="start">Clause and corrigendum knowledge leaves with the bid team; nothing turns clauses into owned, dated obligations</text>
-<defs><marker id="m3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
-<line x1="215.0" y1="92" x2="215.0" y2="132" stroke="#A23B3B" stroke-width="2" marker-end="url(#m3657)"/>
+<defs><marker id="m6128" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<line x1="215.0" y1="92" x2="215.0" y2="132" stroke="#A23B3B" stroke-width="2" marker-end="url(#m6128)"/>
 <rect x="30" y="390" width="360" height="120" rx="8" fill="#FFFFFF" stroke="#A23B3B" stroke-width="1.5"/>
 <rect x="30" y="390" width="8" height="120" rx="2" fill="#A23B3B" stroke="#A23B3B" stroke-width="1.5"/>
 <text x="54" y="422" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="start">Procurement</text>
 <text x="54" y="452.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#4A5568" text-anchor="start">SCC 16.2: owner supplies ≥ 8&quot; pipe;</text>
 <text x="54" y="471.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#4A5568" text-anchor="start">buying it again duplicates cost</text>
-<defs><marker id="p3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
-<path d="M700.0,258 L700.0,294 L210.0,360 L210.0,386" fill="none" stroke="#A23B3B" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#p3657)"/>
+<defs><marker id="p6128" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<path d="M700.0,258 L700.0,294 L210.0,360 L210.0,386" fill="none" stroke="#A23B3B" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#p6128)"/>
 <rect x="410" y="390" width="360" height="120" rx="8" fill="#FFFFFF" stroke="#A23B3B" stroke-width="1.5"/>
 <rect x="410" y="390" width="8" height="120" rx="2" fill="#A23B3B" stroke="#A23B3B" stroke-width="1.5"/>
 <text x="434" y="422" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="start">Site</text>
 <text x="434" y="452.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#4A5568" text-anchor="start">SCC 18.1: 14-day claim notice;</text>
 <text x="434" y="471.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#4A5568" text-anchor="start">if missed, claim may be deemed waived</text>
-<defs><marker id="p3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
-<path d="M1088.0,258 L1088.0,294 L590.0,360 L590.0,386" fill="none" stroke="#A23B3B" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#p3657)"/>
+<defs><marker id="p6128" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<path d="M1088.0,258 L1088.0,294 L590.0,360 L590.0,386" fill="none" stroke="#A23B3B" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#p6128)"/>
 <rect x="790" y="390" width="360" height="120" rx="8" fill="#FFFFFF" stroke="#A23B3B" stroke-width="1.5"/>
 <rect x="790" y="390" width="8" height="120" rx="2" fill="#A23B3B" stroke="#A23B3B" stroke-width="1.5"/>
 <text x="814" y="422" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="start">Commissioning → treasury</text>
 <text x="814" y="452.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#4A5568" text-anchor="start">SCC 22.1 / 4.1: DLP end and PBG</text>
 <text x="814" y="471.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#4A5568" text-anchor="start">validity depend on actual MC/FA dates</text>
-<defs><marker id="p3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
-<path d="M1282.0,258 L1282.0,294 L970.0,360 L970.0,386" fill="none" stroke="#A23B3B" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#p3657)"/>
+<defs><marker id="p6128" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<path d="M1282.0,258 L1282.0,294 L970.0,360 L970.0,386" fill="none" stroke="#A23B3B" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#p6128)"/>
 <rect x="1170" y="390" width="360" height="120" rx="8" fill="#FFFFFF" stroke="#A23B3B" stroke-width="1.5"/>
 <rect x="1170" y="390" width="8" height="120" rx="2" fill="#A23B3B" stroke="#A23B3B" stroke-width="1.5"/>
 <text x="1194" y="422" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3A5F" text-anchor="start">Billing / planning</text>
 <text x="1194" y="452.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#4A5568" text-anchor="start">Corrigendum 2: SCC 12.1 LD now 1%/week;</text>
 <text x="1194" y="471.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#4A5568" text-anchor="start">10% cap reached at week 10, not 20</text>
-<defs><marker id="p3657" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
-<path d="M1476.0,258 L1476.0,294 L1350.0,360 L1350.0,386" fill="none" stroke="#A23B3B" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#p3657)"/>
+<defs><marker id="p6128" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A23B3B"/></marker></defs>
+<path d="M1476.0,258 L1476.0,294 L1350.0,360 L1350.0,386" fill="none" stroke="#A23B3B" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#p6128)"/>
 <text x="800" y="560" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#6B7785" text-anchor="middle" font-style="italic">Clause effects shown are taken from Appendix B (fictional sample). LD figures describe exposure, not amounts payable.</text>
 </svg>
