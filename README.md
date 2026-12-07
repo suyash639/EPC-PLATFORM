@@ -11,7 +11,7 @@ python3.11 -m venv .venv && source .venv/bin/activate      # Python 3.10+
 pip install -r requirements.txt
 python scripts/make_sample_pdfs.py                           # optional: PDFs are already in data/sample/
 streamlit run app/streamlit_app.py                           # then click "Load sample and run"
-pytest                                                       # 412 test cases / 190 functions, no network
+pytest                                                       # 433 test cases / 201 functions, no network
 python scripts/test_matrix.py                                # regenerate docs/phase6a_test_results.md
 python scripts/check_llm_config.py                           # which live keys are set (names only, never values)
 python scripts/evaluate.py --provider demo|seeded|groq|gemini # gold-set evaluation (live needs keys)
@@ -101,7 +101,7 @@ epc_engine/   models, ingest, segment, amend, extract, validate, risks, review, 
 app/          streamlit_app.py (6 screens)
 data/sample/  appendix_b_source.json (verbatim text), generated PDFs, demo_extractions.json, variants/
 scripts/      make_sample_pdfs.py, verify_gold.py, evaluate.py, test_matrix.py, gold_review_doc.py, check_llm_config.py
-tests/        412 test cases / 190 functions (Phase 4 suites; test_p5_*: workflow, Appendix B, adversarial,
+tests/        433 test cases / 201 functions (Phase 4 suites; test_p5_*: workflow, Appendix B, adversarial,
               hand-worked calculations, gold-set evaluation, review safety; test_p6a_grounding: L1/L2)
 docs/         phase 1–5 and 6A documents, phase5/phase6a_test_results.md (generated), gold_set_human_review.md,
               eval/ reports, screenshots/

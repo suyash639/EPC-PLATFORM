@@ -223,3 +223,30 @@ def refresh_risks(reg: ContractRegister) -> None:
     reg.risks = risk_rules.evaluate(reg)
     for r in reg.risks:
         r.status = status.get((r.rule_code, r.title), r.status)
+
+
+def revalidate_loaded(reg: ContractRegister) -> list[str]:
+    """Re-run today's validation on a register loaded from a file (D49 safeguard, D53).
+
+    A saved register may predate a validation rule (e.g. a Phase 5 save has no party check) or may have been
+    edited by hand. Stored flags and approvals are not trusted: every obligation is re-validated, and an
+    approval that no longer passes is withdrawn (back to draft), with a system audit event saying why.
+    Returns the ids whose approval was withdrawn."""
+    withdrawn = []
+    for o in reg.obligations:
+        clause = reg.clause(o.clause_id)
+        ver = next((v for v in clause.versions if v.version == o.clause_version), None) if clause else None
+        if ver is None:
+            continue
+        _revalidate(reg, o)
+        if o.review.status == "approved" and o.blocked:
+            codes = [f.code for f in o.flags if f.blocking]
+            o.review.status = "draft"
+            _audit(reg, "system", "system", "approval_withdrawn_on_load", o.obligation_id,
+                   {"status": "approved"}, {"status": "draft", "blocking": codes},
+                   "Re-validated on load: this approval no longer passes current validation "
+                   f"({', '.join(codes)}). It must be fixed and approved again.")
+            withdrawn.append(o.obligation_id)
+    refresh_risks(reg)
+    return withdrawn
+

@@ -6,7 +6,7 @@ from typing import Callable, Optional
 
 import requests
 
-from .base import LLMError, parse_json_text, with_retries
+from .base import LLMError, parse_json_text, redact, with_retries
 
 URL = "https://api.groq.com/openai/v1/chat/completions"
 
@@ -72,6 +72,12 @@ class GroqProvider:
         return r.json()
 
     def complete_json(self, system: str, user: str, schema: dict, meta: dict) -> dict:
+        try:
+            return self._complete_json(system, user)
+        except LLMError as exc:                      # D51: the key never travels in an error message
+            raise LLMError(redact(str(exc), self.api_key)) from None
+
+    def _complete_json(self, system: str, user: str) -> dict:
         body = self.build_request(system, user)
         kw = {"retry_on": _retryable, "delay_for": _rate_limit_wait, "attempts": 6}
         if self._sleep:

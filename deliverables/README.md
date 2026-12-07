@@ -20,6 +20,6 @@ cd .. && soffice --headless --convert-to pdf EPC_Product_Decision_Rationale_Repo
 Status reflected in the report (v1.3, 8 Dec 2026):
 - Phases 1–4 are approved. Phase 5 was accepted as a testing milestone only (not production readiness); D40–D44 approved 7 Dec 2026.
 - Phase 6A was accepted as an implementation milestone with safeguards (8 Dec 2026). D53 (no reviewer override of a failed source check) is the user's decision. D46–D52, D54, A21 and A22 await approval.
-- 412 test cases from 190 test functions pass (27 hand-calculation checks, 13 adversarial scenarios).
+- 433 test cases from 201 test functions pass (27 hand-calculation checks, 13 adversarial scenarios).
 - Groq measured live once (19 gold obligations; indicative only); Gemini not measured; gold-set sign-off pending.
 - No accuracy, savings or production-readiness claims. Supplementary to the official four-page submission in `submission/`.

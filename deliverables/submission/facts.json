@@ -1,8 +1,8 @@
 {
   "date": "8 December 2026",
-  "tests_cases": 412,
-  "tests_functions": 190,
-  "tests_passed": 412,
+  "tests_cases": 433,
+  "tests_functions": 201,
+  "tests_passed": 433,
   "tests_source": "docs/phase6a_test_results.md (Total line)",
   "hand_calcs": 27,
   "adversarial_scenarios": 13,

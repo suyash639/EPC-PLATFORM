@@ -156,13 +156,13 @@ content.push(table([2600, W - 2600], null, [
 content.push(gap(160));
 content.push(...callout("Read this first", [
   "This report is **supplementary**. It is **not** the official take-home submission, which is the separate four-page document deliverables/submission/EPC_PM_Submission.pdf (8 December 2026). Where they differ, the submission governs. This report explains **why** we made the decisions in the decision log, for a review discussion.",
-  "**What exists now.** The Contract Intelligence Engine is an **assignment MVP, not production software**. It runs locally (README.md, \"Run it\"); there is no hosted version. After Phase 6A, **412 automated test cases from 190 unique test functions pass**, including 27 hand-worked financial checks and 13 adversarial scenarios. Everything not labelled IMPLEMENTED & TESTED is a design or a plan.",
+  "**What exists now.** The Contract Intelligence Engine is an **assignment MVP, not production software**. It runs locally (README.md, \"Run it\"); there is no hosted version. After Phase 6A, **433 automated test cases from 201 unique test functions pass**, including 27 hand-worked financial checks and 13 adversarial scenarios. Everything not labelled IMPLEMENTED & TESTED is a design or a plan.",
   "**What is not claimed.** No savings, no production readiness and no validated accuracy. Groq was measured live **once** (19 gold obligations, indicative only; Section 5.6). Gemini is **not measured** (no credentials). The gold set's independent sign-off is **pending**. Demo mode uses hand-written reference extractions, so it shows that the pipeline works, not that a model is accurate. Typed reviewer roles are a prototype simulation, not authentication.",
 ], C.red, C.redFill));
 content.push(new Paragraph({ children: [new TextRun({ text: "How to read the status labels", bold: true, size: 19, color: C.navy, font: BODY })], spacing: { before: 60, after: 80 } }));
 content.push(table([2700, W - 2700], null, [
-  [[tag("approved")], "Approved or decided by the user in DECISIONS.md (D1–D45, D53; safeguards listed in the Appendix)."],
-  [[tag("awaiting")], "Proposed by Claude in Phase 6A; pending user approval (D46–D52, D54, A21, A22)."],
+  [[tag("approved")], "Approved or decided by the user in DECISIONS.md (D1–D54, A1–A22; D49 and D51 approved with conditions, listed in the Appendix)."],
+  [[tag("awaiting")], "Pending user action: independent gold-set sign-off; Groq key rotation; public deployment (not authorised yet)."],
   [[tag("built")], "Implemented in the repository and covered by passing automated tests."],
   [[tag("assumption")], "Labelled guess where the brief or contract is silent (A1–A22). Not a contractual fact."],
   [[tag("illustrative")], "On an assumed Contract Price of ₹100 Cr. Exposure, not amounts payable."],
@@ -407,7 +407,7 @@ D("4.8  Calculations use approved inputs only", ["approved", "built"], "D20 ·",
   "Consistent numbers across teams; an auditable link from each figure to an approved clause.",
   "Users may ignore the preview label; previews are therefore never exported.", C.navy);
 
-D("4.9  Rule-based risk identification", ["approved", "built"], "D21, D33, D40; R16–R17 pending (D50) ·",
+D("4.9  Rule-based risk identification", ["approved", "built"], "D21, D33, D40, D50 ·",
   "Identify risks with named rules (R01–R12; R13–R14 added during the build; R15 in Phase 5; R16 unnamed party and R17 possible omission in Phase 6A), each with a severity band and a routed owner, rather than an AI risk score.",
   "A risk list is only useful if specific people act on it.",
   "A model-written risk narrative; a single numeric risk score.",
@@ -439,7 +439,7 @@ D("4.12  Deferring enterprise features", ["approved"], "D4, D30 ·",
   "A small core that works and is tested.",
   "The prototype looks smaller. We state what is deferred and why, so the omission reads as a choice.", C.navy);
 
-D("4.13  Grounding a number's role and the responsible party", ["awaiting", "built"], "D46–D49, A21, A22 ·",
+D("4.13  Grounding a number's role and the responsible party", ["approved", "built"], "D46–D49, A21, A22 ·",
   ["A number supports a field only if it carries the field's unit and the nearest role wording in the same sentence belongs to that field (\"for each week\" marks an LD rate; \"maximum\" a cap). A party is accepted only if the text names it (\"the Contractor shall\", \"supplied by the Owner\", \"recovered from the Contractor\").", "Outcomes: **supported**; **unverified** (blocks approval until a Contracts Manager or Legal reviewer confirms with a reason); **contradicted** (blocks approval and every calculation)."],
   "Phase 5 found two silent failures: (L1) with SCC 12.1's rate and cap swapped, every check passed and LD for 42 days showed **₹1.00 Cr instead of ₹6.00 Cr**; (L2) a wrong responsible party passed validation.",
   "Keep checking presence only and rely on review; ask a second model to judge; infer the party from who holds the right.",
@@ -489,7 +489,7 @@ content.push(...callout("Annexure P-3: why plate price variation cannot be calcu
 ], C.amber, C.amberFill));
 
 content.push(H2("5.4  Validation strategy using Appendix B"));
-content.push(new Paragraph({ children: [tag("built"), new TextRun({ text: "  All rows below are automated tests that pass (412 test cases from 190 functions after Phase 6A, 8 December 2026).", size: 16, color: C.muted, font: BODY })], spacing: { after: 120 } }));
+content.push(new Paragraph({ children: [tag("built"), new TextRun({ text: "  All rows below are automated tests that pass (433 test cases from 201 functions after Phase 6A, 8 December 2026).", size: 16, color: C.muted, font: BODY })], spacing: { after: 120 } }));
 content.push(P("Appendix B is our primary test set (D7): fictional, publishable and full of deliberate traps. Expected results come from the clause text; dates assume an illustrative LOA of 1 January 2027."));
 content.push(table([2100, 4100, W - 6200], ["Area", "Test", "Expected result (from clause text), confirmed by the test"], [
   ["Segmentation", "Find every clause with its page", "14 SCC clauses plus Corrigendum No. 2, each with document and page"],
@@ -587,7 +587,7 @@ content.push(gap());
 content.push(H2("6.4  Conclusion"));
 content.push(P("We chose to start where information is lost first and where its loss costs most: the handover of the contract from the bid team to the project team. Instead of eight tools that each read the contract differently, we propose one approved record that every stage can trust, and two products that turn that record into protected claims and verified bills."));
 content.push(P("The design deliberately limits what AI does. A language model reads clauses into structured drafts; deterministic code applies amendments and calculates every date and amount; named people approve interpretations, with legal questions routed to Legal. Assumptions are labelled, missing documents are flagged instead of filled, and value is expressed as contract-derived exposure plus a plan to measure it, not as invented savings."));
-content.push(P("At the time of writing, Phases 1–4 are approved. Phase 5 was accepted as a testing milestone, not as production readiness, and Phase 6A as an implementation milestone with safeguards. 412 automated test cases from 190 functions pass. Phase 6A closed the two silent failures Phase 5 found: a swapped LD rate and cap now produces no figure instead of a ₹5 Cr understatement, and a party the text contradicts is blocked. By the user's decision (D53), no reviewer can override a failed source check. One indicative live Groq run misread SCC 12.1, and the checks stopped it from becoming a wrong figure. The decisions behind Phase 6A (D46–D52, D54) and assumptions A21–A22 await approval, the gold set awaits independent sign-off, Gemini is not measured, and no accuracy, savings or production-readiness claim is made."));
+content.push(P("At the time of writing, Phases 1–4 are approved. Phase 5 was accepted as a testing milestone, not as production readiness, and Phase 6A as an implementation milestone with safeguards. 433 automated test cases from 201 functions pass. Phase 6A closed the two silent failures Phase 5 found: a swapped LD rate and cap now produces no figure instead of a ₹5 Cr understatement, and a party the text contradicts is blocked. By the user's decision (D53), no reviewer can override a failed source check. One indicative live Groq run misread SCC 12.1, and the checks stopped it from becoming a wrong figure. The user approved the Phase 6A decisions (D46–D52, D54) and assumptions A21–A22 on 8 December 2026, D49 and D51 with conditions that are now implemented and tested; the gold set awaits independent sign-off, Gemini is not measured, and no accuracy, savings or production-readiness claim is made."));
 
 content.push(H2("About this report"));
 content.push(P("Version 1.3, 8 December 2026. Prepared from the project's own records: the assignment brief, the Phase 1–6A documents, the decision log (D1–D54), the assumptions register (A1–A22), the Phase 6A test run and the live Groq evaluation. It was drafted with an AI assistant (Claude Code) and reviewed against those records; decisions are the user's, as recorded in the decision log. It is supplementary to, and checked for consistency with, the official four-page submission (deliverables/submission/EPC_PM_Submission.pdf). The prototype runs locally (README.md, \"Run it\"); there is no hosted version.", { size: 18, color: C.muted }));
@@ -641,15 +641,15 @@ const logRows = [
   ["D43", "Key dates only from a named trigger; DLP 'later of' only when every option is dated", "approved"],
   ["D44", "Gold-set evaluation: demo scores are pipeline validation; live reported as not run without keys (gold-set sign-off still pending)", "approved"],
   ["D45", "Phase 5 accepted as a testing milestone (not production readiness); Phase 6A limited to L1/L2 hardening", "approved"],
-  ["D46", "Semantic numeric grounding (L1): a number supports a field only next to its role wording, with the right unit", "awaiting"],
-  ["D47", "Responsible-party grounding (L2): the party is accepted only if the text names it", "awaiting"],
-  ["D48", "Outcomes supported / unverified / contradicted; decisions tied to the value and audited (override clause superseded by D53)", "awaiting"],
-  ["D49", "An unconfirmed party allows a labelled preview, not approval", "awaiting"],
-  ["D50", "Risk rules R16 (party not named) and R17 (possible omission)", "awaiting"],
-  ["D51", "Keys from the environment or a git-ignored .env; names-only config check; live evaluation format", "awaiting"],
-  ["D52", "Labels: \"illustrative exposure, not an approved liability\"; typed roles are a simulation", "awaiting"],
+  ["D46", "Semantic numeric grounding (L1): a number supports a field only next to its role wording, with the right unit", "approved"],
+  ["D47", "Responsible-party grounding (L2): the party is accepted only if the text names it", "approved"],
+  ["D48", "Outcomes supported / unverified / contradicted; decisions tied to the value and audited (override clause superseded by D53)", "approved"],
+  ["D49", "An unconfirmed party allows a labelled preview, not approval; approved with safeguard: never in the approved register or export, even from a saved file (re-validated on load)", "approved"],
+  ["D50", "Risk rules R16 (party not named) and R17 (possible omission)", "approved"],
+  ["D51", "Keys from the environment or a git-ignored .env; names-only config check; live evaluation format; approved subject to tests for missing/invalid credentials (added) and keys never in Git, docs, logs or reports", "approved"],
+  ["D52", "Labels: \"illustrative exposure, not an approved liability\"; typed roles are a simulation", "approved"],
   ["D53", "No reviewer override of a contradicted value: edit with source evidence and re-validate, or reject", "approved"],
-  ["D54", "Live-run reliability: rate-limit-aware retries, INCOMPLETE runs, tests isolated from .env, prompt extract-v2", "awaiting"],
+  ["D54", "Live-run reliability: rate-limit-aware retries, INCOMPLETE runs, tests isolated from .env, prompt extract-v2", "approved"],
 ];
 content.push(table([800, 6700, 2246], ["ID", "Decision", "Status"], logRows.map(([id, d, s]) => [id, d, [[tag(s)]]]), { firstColBold: true }));
 

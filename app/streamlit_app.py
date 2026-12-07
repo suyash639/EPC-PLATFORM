@@ -175,7 +175,10 @@ with st.sidebar:
     up = st.file_uploader("Load a saved register (.json)", type=["json"], key="load_json")
     if up is not None and st.button("Load"):
         ss.reg = ContractRegister.model_validate_json(up.getvalue())
-        flash("success", "Register loaded.")
+        gone = review.revalidate_loaded(ss.reg)        # stored approvals are not trusted (D49 safeguard)
+        flash("warning" if gone else "success",
+              "Register loaded and re-validated." + (f" Approval withdrawn (no longer passes validation): "
+                                                      f"{', '.join(gone)}." if gone else ""))
 
 st.title("Contract Intelligence Engine: obligation register")
 st.caption("Tags: **[AI]** model or demo-reference interpretation (always a draft) · **[Calc]** deterministic "

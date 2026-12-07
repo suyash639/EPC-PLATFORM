@@ -28,7 +28,7 @@ def text_of(o: Obligation) -> str:
 def basis(obs: list[Optional[Obligation]]) -> str:
     if any(o is None for o in obs):
         return "missing"
-    return "approved" if all(o.review.status == "approved" for o in obs) else "preview"
+    return "approved" if all(o.review.status == "approved" and not o.blocked for o in obs) else "preview"
 
 
 def notes_for(obs: list[Optional[Obligation]]) -> list[str]:

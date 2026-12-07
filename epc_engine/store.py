@@ -19,13 +19,17 @@ def save(reg: ContractRegister, path: str | Path | None = None) -> Path:
 
 
 def load(path: str | Path) -> ContractRegister:
-    return ContractRegister.model_validate_json(Path(path).read_text(encoding="utf-8"))
+    """Load a saved register and re-validate it: stored approvals are not trusted (D49 safeguard)."""
+    from .review import revalidate_loaded
+    reg = ContractRegister.model_validate_json(Path(path).read_text(encoding="utf-8"))
+    revalidate_loaded(reg)
+    return reg
 
 
 def approved_records(reg: ContractRegister) -> list[dict]:
     out = []
     for o in reg.obligations:
-        if o.review.status != "approved":
+        if o.review.status != "approved" or o.blocked:      # never export an item that fails validation
             continue
         clause = reg.clause(o.clause_id)
         out.append({

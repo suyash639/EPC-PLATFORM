@@ -31,6 +31,15 @@ class LLMProvider(Protocol):
     def complete_json(self, system: str, user: str, schema: dict, meta: dict) -> dict: ...
 
 
+def redact(message: str, *secrets: str) -> str:
+    """Remove secret values (API keys) from a message before it can reach the UI, a log or a report (D51)."""
+    out = str(message)
+    for s in secrets:
+        if s and len(s) >= 4:
+            out = out.replace(s, "[REDACTED]")
+    return out
+
+
 def parse_json_text(text: str) -> Any:
     """Parse model output that should be JSON; tolerate ```json fences only."""
     t = text.strip()
