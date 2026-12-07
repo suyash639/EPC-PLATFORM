@@ -10,7 +10,9 @@ def test_all_demo_obligations_grounded_except_known_flags(reg):
     for o in reg.obligations:
         assert o.validation.quote_found, o.obligation_id
         assert o.validation.numbers_grounded, o.obligation_id
-        assert not o.blocked, o.obligation_id
+        assert not o.calc_blocking_flags, o.obligation_id
+        # Phase 6A: the only thing that may hold approval on the sample is an unnamed responsible party
+        assert {f.code for f in o.flags if f.blocking} <= {"PARTY_UNVERIFIED"}, o.obligation_id
         assert o.evidence.page is not None
 
 
@@ -42,7 +44,7 @@ def test_missing_and_unknown_parameters_block(reg):
 def test_annexure_p3_flagged_missing(reg):
     o = _ob(reg, "OBL-SCC14.2-01")
     assert o.validation.missing_refs == ["Annexure P-3"]
-    assert any(f.code == "MISSING_REFERENCE" for f in o.flags) and not o.blocked
+    assert any(f.code == "MISSING_REFERENCE" for f in o.flags) and not o.calc_blocking_flags
 
 
 def test_number_parsing_handles_written_forms():

@@ -16,7 +16,7 @@ from epc_engine.llm.groq import GroqProvider
 from epc_engine.models import Inputs
 from epc_engine.pipeline import SAMPLE_FILES, build_register
 from epc_engine.rules import dates, money
-from tests.conftest import SAMPLE, contract_doc, corr_doc, text_doc
+from tests.conftest import SAMPLE, contract_doc, corr_doc, text_doc, approve_checked, confirm_open
 from tests.test_providers import FakeResp
 
 V = SAMPLE / "variants"
@@ -114,7 +114,7 @@ def test_duplicate_clause_number_blocks_and_never_guesses(sample_docs, demo):
 def test_missing_annexure(reg):
     o = reg.obligation("OBL-SCC14.2-01")
     assert not o.validation.refs_resolved and "Annexure P-3" in o.validation.missing_refs
-    assert not o.blocked                                                # reviewable, but flagged
+    assert not o.calc_blocking_flags                                     # reviewable, but flagged
     assert any(r.rule_code == "R04" and "Annexure P-3" in r.clauses for r in reg.risks)
 
 
@@ -345,8 +345,8 @@ def test_amendment_decisions_need_cm_or_legal(reg, demo):
 
 # 13 ----------------------------------------------------------- export of unapproved obligations
 def test_export_excludes_every_non_approved_state(reg, demo):
-    review.approve(reg, "OBL-SCC4.1-01", "CM", "contracts_manager")                 # stays approved
-    review.approve(reg, "OBL-SCC9.1-01", "CM", "contracts_manager")
+    approve_checked(reg, "OBL-SCC4.1-01", "CM", "contracts_manager")                 # stays approved
+    approve_checked(reg, "OBL-SCC9.1-01", "CM", "contracts_manager")
     review.edit(reg, "OBL-SCC9.1-01", "CM", "contracts_manager", {"summary": "changed"})   # back to draft
     review.reject(reg, "OBL-SCC14.1-01", "CM", "contracts_manager", "wrong")             # rejected
     review.send_to_legal(reg, "OBL-SCC12.3-02", "CM", "contracts_manager")              # needs_legal
@@ -358,7 +358,7 @@ def test_export_excludes_every_non_approved_state(reg, demo):
 def test_export_after_clause_changes_drops_stale_approval(reg, demo, sample_docs):
     """Approve 12.1, then a new corrigendum changes 12.1: the approval does not carry over."""
     from epc_engine.pipeline import decide_amendment
-    review.approve(reg, "OBL-SCC12.1-01", "CM", "contracts_manager")
+    approve_checked(reg, "OBL-SCC12.1-01", "CM", "contracts_manager")
     docs = list(reg.documents) + [load_pdf(V / "corrigendum_3_undated_same_clause.pdf")]
     reg2 = build_register(docs, demo, previous=reg)
     reg2 = decide_amendment(reg2, demo, "confirm_order", "CM", "contracts_manager",
@@ -369,19 +369,25 @@ def test_export_after_clause_changes_drops_stale_approval(reg, demo, sample_docs
 
 
 # ---------------------------------------------------------------- known limitations, pinned so they stay visible
-def test_known_limitation_swapped_numbers_pass_grounding(reg):
-    """KNOWN LIMITATION L1 (not fixed): grounding checks that each number APPEARS in the clause, not that it
-    plays the right role. Swapping SCC 12.1's rate (1) and cap (10) passes every check and understates LD for
-    42 days at ₹1.00 Cr instead of ₹6.00 Cr. Only human review (or the gold set) catches it. If this test
-    starts failing, the limitation has been fixed: update the Phase 5 report."""
+def test_l1_swapped_rate_and_cap_is_blocked_and_never_calculated(reg):
+    """Was KNOWN LIMITATION L1 in Phase 5 (swap passed every check; LD showed ₹1.00 Cr instead of ₹6.00 Cr).
+    Phase 6A: each number must sit in its role's wording, so the swap is contradicted and nothing is calculated."""
     p = dict(reg.obligation("OBL-SCC12.1-01").parameters, rate_pct=10, cap_pct=1)
     review.edit(reg, "OBL-SCC12.1-01", "CM", "contracts_manager", {"parameters": p})
-    assert not reg.obligation("OBL-SCC12.1-01").blocked
-    assert money.ld_completion(reg, 42).value == pytest.approx(1.0)
+    o = reg.obligation("OBL-SCC12.1-01")
+    codes = {f.code for f in o.flags if f.blocking}
+    assert {"FIELD_CONTRADICTED:rate_pct", "FIELD_CONTRADICTED:cap_pct"} <= codes
+    r = money.ld_completion(reg, 42)
+    assert r.basis_status == "blocked" and r.value is None
 
 
-def test_known_limitation_wrong_party_passes_validation(reg):
-    """KNOWN LIMITATION L2 (not fixed): the obligated party is not validated against the text."""
-    reg.obligation("OBL-SCC9.1-01").obligated_party = "Contractor"
-    review.edit(reg, "OBL-SCC9.1-01", "CM", "contracts_manager", {"summary": "x"})
-    assert not reg.obligation("OBL-SCC9.1-01").blocked
+def test_l2_wrong_party_is_never_silently_accepted(reg):
+    """Was KNOWN LIMITATION L2. Where the text names the party, a wrong one is contradicted; where it names
+    nobody (SCC 9.1 'shall be paid'), approval waits for a person to confirm. Either way it is never accepted."""
+    review.edit(reg, "OBL-SCC4.1-01", "CM", "contracts_manager", {"obligated_party": "Owner"})
+    assert "PARTY_MISMATCH" in {f.code for f in reg.obligation("OBL-SCC4.1-01").flags if f.blocking}
+    review.edit(reg, "OBL-SCC9.1-01", "CM", "contracts_manager", {"obligated_party": "Contractor"})
+    o = reg.obligation("OBL-SCC9.1-01")
+    assert "PARTY_UNVERIFIED" in {f.code for f in o.flags if f.blocking}
+    with pytest.raises(review.ReviewError, match="Blocked"):
+        review.approve(reg, "OBL-SCC9.1-01", "CM", "contracts_manager")

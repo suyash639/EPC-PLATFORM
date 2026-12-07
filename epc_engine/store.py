@@ -43,6 +43,15 @@ def approved_records(reg: ContractRegister) -> list[dict]:
                                    "recorded_role": a.recorded_role, "recorded_at": a.recorded_at}
                                   for a in o.amendment_evidence],
             "interpretations": [i.model_dump() for i in reg.interpretations if i.obligation_id == o.obligation_id],
+            "field_evidence": [{"field": e.field, "value": e.value, "meaning": e.meaning, "status": e.status,
+                                "reason": e.reason, "supporting_text": e.source_text, "source": e.source,
+                                "page": e.page, "action": e.action, "object": e.object,
+                                "decision": e.decision.action if e.decision else None,
+                                "decided_by": e.decision.reviewer if e.decision else None,
+                                "decided_role": e.decision.role if e.decision else None,
+                                "decided_at": e.decision.at if e.decision else None,
+                                "decision_comment": e.decision.comment if e.decision else None}
+                               for e in o.field_evidence],
             "consumers": o.consumers, "flags": [f.code for f in o.flags],
             "extracted_by": f"{o.provenance.origin}:{o.provenance.provider}/{o.provenance.model}",
             "prompt_version": o.provenance.prompt_version,
@@ -63,7 +72,7 @@ def export_csv(reg: ContractRegister) -> str:
     buf = io.StringIO()
     cols = ["obligation_id", "clause_id", "clause_version", "clause_title", "category", "obligation_type",
             "obligated_party", "summary", "parameters", "consequence", "source_doc", "source_page", "quote",
-            "amended_by", "interpretations", "consumers", "flags", "extracted_by", "prompt_version",
+            "amended_by", "interpretations", "consumers", "flags", "field_evidence", "extracted_by", "prompt_version",
             "approved_by", "approver_role", "approved_at", "review_comment"]
     w = csv.DictWriter(buf, fieldnames=cols, extrasaction="ignore")
     w.writeheader()

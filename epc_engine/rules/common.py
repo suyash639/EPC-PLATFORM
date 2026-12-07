@@ -39,7 +39,12 @@ def notes_for(obs: list[Optional[Obligation]]) -> list[str]:
         if o.review.status != "approved":
             out.append(f"Preview: {o.obligation_id} is not approved yet ({o.review.status}).")
         if o.blocked:
-            out.append(f"{o.obligation_id} has blocking validation flags.")
+            out.append(f"{o.obligation_id} cannot be approved yet: "
+                       + ", ".join(f.code for f in o.flags if f.blocking) + ".")
+        for e in o.field_evidence:
+            if e.decision is not None:
+                out.append(f"{o.obligation_id}: '{e.field}' was {e.status} by the validator and "
+                           f"{e.decision.action} by {e.decision.reviewer} ({e.decision.role}).")
     return out
 
 
@@ -64,13 +69,14 @@ def missing(name: str, what: str) -> CalcResult:
 
 def blocked(name: str, obs: list[Optional[Obligation]]) -> Optional[CalcResult]:
     """No figure from an obligation that failed validation: not even a preview (Phase 5 fix B1)."""
-    bad = [o for o in obs if o is not None and o.blocked]
+    bad = [o for o in obs if o is not None and o.calc_blocking_flags]
     if not bad:
         return None
     return CalcResult(
         name=name, basis_status="blocked", display="—", source_clauses=ids(bad),
-        notes=[f"Cannot calculate: {o.obligation_id} ({o.clause_id}) has blocking validation flags ("
-               + ", ".join(f.code for f in o.flags if f.blocking) + "). Fix or reject it first." for o in bad])
+        notes=[f"Cannot calculate: {o.obligation_id} ({o.clause_id}) has evidence that failed validation ("
+               + ", ".join(f.code for f in o.calc_blocking_flags) + "). Fix, confirm or reject it first."
+               for o in bad])
 
 
 def invalid(name: str, why: str) -> CalcResult:

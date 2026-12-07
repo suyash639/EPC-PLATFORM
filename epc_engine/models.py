@@ -184,6 +184,47 @@ class Validation(BaseModel):
     unknown_params: list[str] = Field(default_factory=list)
 
 
+class FieldDecision(BaseModel):
+    """A reviewer's decision on one field whose evidence the validator could not settle (Phase 6A)."""
+    action: Literal["confirmed", "overridden"]
+    value: Any = None                 # the value the decision was made on; a later edit voids it
+    reviewer: str
+    role: str
+    at: str = Field(default_factory=now_iso)
+    comment: str
+
+
+class FieldEvidence(BaseModel):
+    """Field-level evidence for one financially significant parameter or for the responsible party.
+
+    status:
+      supported     the wording next to the value says it plays this role (deterministic check)
+      not_stated    the extraction says the clause is silent, and the validator found nothing either
+      unverified    the wording does not settle it: approval is blocked until a reviewer confirms
+      contradicted  the wording says otherwise: blocked until edited, rejected, or overridden with a reason
+      not_found     the value does not occur in the clause at all
+    """
+    field: str                        # "rate_pct", "options[0].months", "obligated_party", "supplied_by"
+    value: Any = None
+    unit: str = ""
+    meaning: str = ""
+    source_text: str = ""             # exact supporting text from the clause (current version)
+    clause_id: str = ""
+    clause_version: int = 0
+    page: Optional[int] = None
+    source: str = ""                  # e.g. "SCC 12.1 v2, words from Corrigendum No. 2 (corrigendum_2 p.1)"
+    status: Literal["supported", "not_stated", "unverified", "contradicted", "not_found"] = "unverified"
+    reason: str = ""
+    method: str = "deterministic"
+    action: str = ""                  # party evidence: the duty, e.g. "shall furnish"
+    object: str = ""                  # party evidence: what it applies to
+    decision: Optional[FieldDecision] = None
+
+    @property
+    def open(self) -> bool:
+        return self.status in ("unverified", "contradicted") and self.decision is None
+
+
 class Relationship(BaseModel):
     type: Literal["in_addition_to", "disapplies", "overrides", "references", "subject_to"]
     target: str
@@ -229,13 +270,25 @@ class Obligation(BaseModel):
     amendment_evidence: list[AmendmentEvidence] = Field(default_factory=list)
     provenance: Provenance
     validation: Validation = Field(default_factory=Validation)
+    field_evidence: list[FieldEvidence] = Field(default_factory=list)
     flags: list[Flag] = Field(default_factory=list)
     review: Review = Field(default_factory=Review)
     consumers: list[str] = Field(default_factory=list)
 
     @property
     def blocked(self) -> bool:
+        """Approval is impossible while any blocking flag is open."""
         return any(f.blocking for f in self.flags)
+
+    @property
+    def calc_blocking_flags(self) -> list["Flag"]:
+        """Flags that stop this obligation feeding any calculation, even as a preview (Phase 6A).
+        Everything blocking, except a responsible party that is merely unconfirmed: the numbers are
+        grounded, the result stays a preview, and approval stays impossible until a person confirms."""
+        return [f for f in self.flags if f.blocking and f.code != "PARTY_UNVERIFIED"]
+
+    def evidence_for(self, field: str) -> Optional["FieldEvidence"]:
+        return next((e for e in self.field_evidence if e.field == field), None)
 
     @property
     def requires_legal(self) -> bool:

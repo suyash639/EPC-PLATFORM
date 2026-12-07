@@ -2,6 +2,8 @@
 
 **Status (2026-12-07):** complete, awaiting your review. Phase 6 has not started.
 
+> **Update (Phase 6A, 2026-12-07):** limitations L1 (swapped numbers) and L2 (wrong party) below were fixed in Phase 6A; L3 (omissions) is partly addressed by risk rule R17. See `phase6a_trustworthiness_hardening.md`. This report is otherwise kept as the Phase 5 record.
+
 **What this is:** a tested **assignment MVP**. It is not production software (see §12).
 
 ## 0. Summary

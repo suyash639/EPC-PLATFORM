@@ -104,22 +104,24 @@
   "unmatched_extracted": []
  },
  "field_accuracy": {
-  "correct": 67,
+  "correct": 64,
   "total": 76,
-  "rate": 0.8816
+  "rate": 0.8421
  },
  "numeric_accuracy": {
-  "correct": 20,
+  "correct": 18,
   "total": 22,
-  "rate": 0.9091
+  "rate": 0.8182
  },
  "unsupported_rate": {
-  "count": 3,
+  "count": 5,
   "total": 17,
-  "rate": 0.1765,
+  "rate": 0.2941,
   "ids": [
+   "OBL-SCC4.1-01",
    "OBL-SCC12.1-01",
    "OBL-SCC12.3-02",
+   "OBL-SCC16.2-01",
    "OBL-SCC26.1-01"
   ]
  },
@@ -184,6 +186,81 @@
    }
   ]
  },
+ "party_accuracy": {
+  "correct": 8,
+  "total": 11,
+  "rate": 0.7273
+ },
+ "missing_obligations": [
+  {
+   "gid": "G15",
+   "clause_id": "SCC 18.1",
+   "anchor": "within 14 days of the event giving rise to it"
+  }
+ ],
+ "possible_omissions_flagged_in_app": [
+  {
+   "clause_id": "SCC 18.1",
+   "sentence": "Any claim for extension of time or additional payment shall be notified in writing to the Engineer-in-Charge within 14 days of the event giving rise to it."
+  },
+  {
+   "clause_id": "SCC 18.1",
+   "sentence": "A claim not so notified shall be deemed waived."
+  },
+  {
+   "clause_id": "SCC 26.1",
+   "sentence": "The Contractor's total liability under the Contract shall not exceed 100% of the Contract Price, except in cases of fraud or wilful misconduct."
+  },
+  {
+   "clause_id": "SCC 26.1",
+   "sentence": "Neither party shall be liable for indirect or consequential loss."
+  }
+ ],
+ "validator_verdicts": {
+  "field:contradicted": 2,
+  "field:not_found": 2,
+  "field:supported": 19,
+  "party:contradicted": 1,
+  "party:not_found": 1,
+  "party:supported": 3,
+  "party:unverified": 12
+ },
+ "held_for_review": [
+  "OBL-SCC1.4-01",
+  "OBL-SCC1.4-02",
+  "OBL-SCC12.1-01",
+  "OBL-SCC12.3-01",
+  "OBL-SCC12.3-02",
+  "OBL-SCC14.1-01",
+  "OBL-SCC14.2-01",
+  "OBL-SCC16.2-01",
+  "OBL-SCC19.1-01",
+  "OBL-SCC22.1-01",
+  "OBL-SCC26.1-01",
+  "OBL-SCC4.1-01",
+  "OBL-SCC7.2-01",
+  "OBL-SCC9.1-01",
+  "OBL-SCC9.1-02"
+ ],
+ "blocked_from_calculation": [
+  "OBL-SCC12.1-01",
+  "OBL-SCC12.3-02",
+  "OBL-SCC16.2-01",
+  "OBL-SCC26.1-01",
+  "OBL-SCC4.1-01"
+ ],
+ "calc_from_this_extraction": {
+  "what": "SCC 12.1 LD for 42 days on CP Rs 100 Cr",
+  "expected_by_hand": 6.0,
+  "status": "blocked",
+  "value": null,
+  "correct": false
+ },
+ "sample_size": {
+  "clauses": 14,
+  "obligations": 19,
+  "scored_fields": 76
+ },
  "matches": {
   "G01": "OBL-SCC1.4-01",
   "G02": "OBL-SCC1.4-02",
@@ -207,6 +284,14 @@
  },
  "field_errors": [
   {
+   "gid": "G03",
+   "field": "obligated_party",
+   "kind": "text",
+   "expected": "Contractor",
+   "got": "Owner",
+   "ok": false
+  },
+  {
    "gid": "G06",
    "field": "obligated_party",
    "kind": "text",
@@ -228,6 +313,22 @@
    "kind": "text",
    "expected": "absent",
    "got": 10,
+   "ok": false
+  },
+  {
+   "gid": "G13",
+   "field": "wastage_allowance_pct",
+   "kind": "number",
+   "expected": 2.5,
+   "got": 1.5,
+   "ok": false
+  },
+  {
+   "gid": "G13",
+   "field": "recovery_multiplier",
+   "kind": "number",
+   "expected": 1.5,
+   "got": 2.5,
    "ok": false
   },
   {
@@ -295,13 +396,74 @@
   "SCC 25.1": "ok",
   "SCC 26.1": "ok"
  },
- "at": "2026-12-07T17:29:29+00:00",
- "caveat": "EVALUATOR SELF-CHECK. Demo output with five known injected errors. Each one must show up as a drop in the matching metric; otherwise the evaluator is not trustworthy for live runs.",
+ "at": "2026-12-07T18:21:31+00:00",
+ "caveat": "EVALUATOR SELF-CHECK. Demo output with seven known injected errors. Each one must show up as a drop in the matching metric; otherwise the evaluator is not trustworthy for live runs. The table at the end shows what the APP does about each error, independently of the gold set.",
  "injected_errors": {
   "SCC 12.1": "stale pre-corrigendum rate: rate_pct 1 -> 0.5",
   "SCC 12.3": "invented cap: cap_pct 10 added to the milestone LD",
   "SCC 18.1": "omission: the claim-notice obligation is dropped",
   "SCC 26.1": "paraphrased quote (not verbatim)",
-  "SCC 9.1": "wrong party: payment deadline assigned to the Contractor"
- }
+  "SCC 9.1": "wrong party where the text names nobody: payment deadline assigned to the Contractor",
+  "SCC 4.1": "wrong party where the text names one: PBG deadline assigned to the Owner",
+  "SCC 16.2": "swapped numbers (L1): wastage allowance 1.5 and recovery multiplier 2.5"
+ },
+ "app_detection": [
+  {
+   "clause": "SCC 12.1",
+   "error": "stale pre-corrigendum rate: rate_pct 1 -> 0.5",
+   "app_outcome": "blocked: cannot be approved or calculated",
+   "blocking_codes": [
+    "UNGROUNDED_NUMBER"
+   ]
+  },
+  {
+   "clause": "SCC 12.3",
+   "error": "invented cap: cap_pct 10 added to the milestone LD",
+   "app_outcome": "blocked: cannot be approved or calculated",
+   "blocking_codes": [
+    "PARTY_UNVERIFIED",
+    "UNGROUNDED_NUMBER"
+   ]
+  },
+  {
+   "clause": "SCC 18.1",
+   "error": "omission: the claim-notice obligation is dropped",
+   "app_outcome": "flagged as possible omission (R17)",
+   "blocking_codes": []
+  },
+  {
+   "clause": "SCC 26.1",
+   "error": "paraphrased quote (not verbatim)",
+   "app_outcome": "blocked: cannot be approved or calculated",
+   "blocking_codes": [
+    "UNGROUNDED_QUOTE"
+   ]
+  },
+  {
+   "clause": "SCC 9.1",
+   "error": "wrong party where the text names nobody: payment deadline assigned to the Contractor",
+   "app_outcome": "held: cannot be approved until a person confirms",
+   "blocking_codes": [
+    "PARTY_UNVERIFIED"
+   ]
+  },
+  {
+   "clause": "SCC 4.1",
+   "error": "wrong party where the text names one: PBG deadline assigned to the Owner",
+   "app_outcome": "blocked: cannot be approved or calculated",
+   "blocking_codes": [
+    "PARTY_MISMATCH"
+   ]
+  },
+  {
+   "clause": "SCC 16.2",
+   "error": "swapped numbers (L1): wastage allowance 1.5 and recovery multiplier 2.5",
+   "app_outcome": "blocked: cannot be approved or calculated",
+   "blocking_codes": [
+    "FIELD_CONTRADICTED:recovery_multiplier",
+    "FIELD_CONTRADICTED:wastage_allowance_pct",
+    "PARTY_UNVERIFIED"
+   ]
+  }
+ ]
 }

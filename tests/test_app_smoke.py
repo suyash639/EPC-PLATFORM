@@ -33,7 +33,35 @@ def test_app_approve_flow_and_legal_gate():
     assert approve.disabled                                   # contracts manager cannot approve legal item
     next(s for s in at.selectbox if s.label == "Role").set_value("legal").run()
     approve = next(b for b in at.button if b.key == "ap_OBL-SCC12.3-02")
+    assert approve.disabled                     # Phase 6A: the clause does not name the responsible party
+    confirm = next(b for b in at.button if b.key == "fe_b_OBL-SCC12.3-02_obligated_party")
+    assert confirm.disabled                     # a reason is required before the button works
+    next(t for t in at.text_input if t.key == "fe_c_OBL-SCC12.3-02_obligated_party").set_value(
+        "Clause is LD for the Contractor's milestone delay; confirmed Contractor").run()
+    next(b for b in at.button if b.key == "fe_b_OBL-SCC12.3-02_obligated_party").click().run()
+    assert not at.exception
+    approve = next(b for b in at.button if b.key == "ap_OBL-SCC12.3-02")
     assert not approve.disabled
     approve.click().run()
     assert not at.exception
-    assert at.session_state["reg"].obligation("OBL-SCC12.3-02").review.status == "approved"
+    reg = at.session_state["reg"]
+    assert reg.obligation("OBL-SCC12.3-02").review.status == "approved"
+    assert any(e.action == "confirm_field" and e.target_id == "OBL-SCC12.3-02.obligated_party" for e in reg.audit)
+
+
+def test_app_role_is_labelled_as_simulation_not_authentication():
+    at = _run_sample()
+    assert any("not authentication" in w.value for w in at.warning)
+
+
+def test_app_override_needs_explicit_tick_and_reason():
+    """A contradicted value cannot be overridden by one click: the tick box starts unticked."""
+    at = _run_sample()
+    from epc_engine import review
+    reg = at.session_state["reg"]
+    p = dict(reg.obligation("OBL-SCC12.1-01").parameters, rate_pct=10, cap_pct=1)
+    review.edit(reg, "OBL-SCC12.1-01", "CM", "contracts_manager", {"parameters": p})
+    next(s for s in at.selectbox if s.label == "Review an obligation").set_value("OBL-SCC12.1-01").run()
+    box = next(c for c in at.checkbox if c.key == "fe_x_OBL-SCC12.1-01_rate_pct")
+    assert box.value is False
+    assert next(b for b in at.button if b.key == "fe_b_OBL-SCC12.1-01_rate_pct").disabled

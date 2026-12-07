@@ -9,12 +9,14 @@ import copy
 from typing import Any
 
 from . import risks as risk_rules
-from .models import ROLE_LABELS, AuditEvent, ContractRegister, Interpretation, ReviewEdit, Role, now_iso
+from .models import (ROLE_LABELS, AuditEvent, ContractRegister, FieldDecision, Interpretation, ReviewEdit, Role,
+                     now_iso)
 from .rules.money import ROUNDING_CHOICES
 from .validate import validate_obligation
 
 APPROVER_ROLES: set[str] = {"contracts_manager", "legal"}
-EDITABLE = {"summary", "parameters", "evidence.quote", "conditions", "consequence", "consumers"}
+EDITABLE = {"summary", "parameters", "evidence.quote", "conditions", "consequence", "consumers", "obligated_party",
+            "beneficiary"}
 
 
 class ReviewError(PermissionError):
@@ -46,15 +48,16 @@ def _ob(reg, oid):
 
 def can_approve(reg: ContractRegister, oid: str, role: Role) -> tuple[bool, str]:
     o = _ob(reg, oid)
-    if o.blocked:
-        return False, "Blocked by validation: " + "; ".join(f.message for f in o.flags if f.blocking)
-    if role not in APPROVER_ROLES:
-        return False, f"Role '{role}' cannot approve obligations (Contracts Manager or Legal only)."
-    if o.requires_legal and role != "legal":
-        return False, "This item is flagged for legal review. Only a Legal reviewer can approve it."
     if o.review.status == "approved":
         return False, "Already approved."
-    return True, ""
+    why = []
+    if o.blocked:
+        why.append("Blocked by validation: " + "; ".join(f.message for f in o.flags if f.blocking))
+    if role not in APPROVER_ROLES:
+        why.append(f"Role '{role}' cannot approve obligations (Contracts Manager or Legal only).")
+    elif o.requires_legal and role != "legal":
+        why.append("This item is flagged for legal review. Only a Legal reviewer can approve it.")
+    return (not why), " ".join(why)
 
 
 def approve(reg: ContractRegister, oid: str, reviewer: str, role: Role, comment: str = "") -> None:
@@ -109,7 +112,6 @@ def edit(reg: ContractRegister, oid: str, reviewer: str, role: Role, changes: di
         raise ReviewError(f"Fields not editable: {sorted(bad)}")
     if "parameters" in changes and not isinstance(changes["parameters"], dict):
         raise ReviewError("parameters must be an object of name → value.")
-    clause = reg.clause(o.clause_id)
     for field, after in changes.items():
         if field == "evidence.quote":
             before = o.evidence.quote
@@ -121,9 +123,49 @@ def edit(reg: ContractRegister, oid: str, reviewer: str, role: Role, changes: di
         _audit(reg, reviewer, role, "edit", oid, before, after, comment)
     o.provenance.origin = "human_edit"
     o.review.status = "draft"
-    corpus = [c.clause_id for c in reg.clauses]
+    _revalidate(reg, o)
+    refresh_risks(reg)
+
+
+def _revalidate(reg: ContractRegister, o) -> None:
+    clause = reg.clause(o.clause_id)
     version_text = next(v.text for v in clause.versions if v.version == o.clause_version)
-    validate_obligation(o, version_text, corpus)
+    validate_obligation(o, version_text, [c.clause_id for c in reg.clauses], clause)
+
+
+def decide_field(reg: ContractRegister, oid: str, field: str, reviewer: str, role: Role, comment: str,
+                 override: bool = False) -> None:
+    """Record a reviewer's decision on one field the validator could not accept (Phase 6A).
+
+    unverified   -> 'confirmed': the reviewer read the clause and accepts the value.
+    contradicted -> refused unless override=True: the text says otherwise, so the normal path is to edit
+                    the value or reject. An override needs a reason and is shown as an override everywhere.
+    The decision is tied to the value: editing the field later voids it and validation runs again."""
+    _need_name(reviewer)
+    _need_role(role, APPROVER_ROLES, "confirm or override field evidence")
+    if not (comment or "").strip():
+        raise ReviewError("A comment is required: say what you checked in the clause.")
+    o = _ob(reg, oid)
+    if o.review.status == "approved":
+        raise ReviewError("Already approved.")
+    if o.requires_legal and role != "legal":
+        raise ReviewError("This item is flagged for legal review. Only a Legal reviewer can decide its evidence.")
+    e = o.evidence_for(field)
+    if e is None:
+        raise ReviewError(f"No field evidence for '{field}' on {oid}.")
+    if e.status not in ("unverified", "contradicted") or e.decision is not None:
+        raise ReviewError(f"'{field}' is {e.status}"
+                          + (" and already decided" if e.decision else "") + "; there is nothing to confirm.")
+    if e.status == "contradicted" and not override:
+        raise ReviewError(f"The clause contradicts '{field}' ({e.reason}). Edit the value or reject the "
+                          f"obligation. Overriding the validator needs override=True and a reason.")
+    action = "overridden" if e.status == "contradicted" else "confirmed"
+    before = {"field": field, "value": e.value, "status": e.status, "reason": e.reason,
+              "source_text": e.source_text}
+    e.decision = FieldDecision(action=action, value=e.value, reviewer=reviewer, role=role, comment=comment)
+    _audit(reg, reviewer, role, "override_field" if action == "overridden" else "confirm_field",
+           f"{oid}.{field}", before, {"decision": action, "value": e.value}, comment)
+    _revalidate(reg, o)
     refresh_risks(reg)
 
 

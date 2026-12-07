@@ -180,6 +180,46 @@
    }
   ]
  },
+ "party_accuracy": {
+  "correct": 11,
+  "total": 11,
+  "rate": 1.0
+ },
+ "missing_obligations": [],
+ "possible_omissions_flagged_in_app": [],
+ "validator_verdicts": {
+  "field:supported": 24,
+  "party:supported": 5,
+  "party:unverified": 13
+ },
+ "held_for_review": [
+  "OBL-SCC1.4-01",
+  "OBL-SCC1.4-02",
+  "OBL-SCC12.3-01",
+  "OBL-SCC12.3-02",
+  "OBL-SCC14.1-01",
+  "OBL-SCC14.2-01",
+  "OBL-SCC16.2-01",
+  "OBL-SCC18.1-01",
+  "OBL-SCC19.1-01",
+  "OBL-SCC22.1-01",
+  "OBL-SCC7.2-01",
+  "OBL-SCC9.1-01",
+  "OBL-SCC9.1-02"
+ ],
+ "blocked_from_calculation": [],
+ "calc_from_this_extraction": {
+  "what": "SCC 12.1 LD for 42 days on CP Rs 100 Cr",
+  "expected_by_hand": 6.0,
+  "status": "preview",
+  "value": 6.0,
+  "correct": true
+ },
+ "sample_size": {
+  "clauses": 14,
+  "obligations": 19,
+  "scored_fields": 76
+ },
  "matches": {
   "G01": "OBL-SCC1.4-01",
   "G02": "OBL-SCC1.4-02",
@@ -218,6 +258,6 @@
   "SCC 25.1": "ok",
   "SCC 26.1": "ok"
  },
- "at": "2026-12-07T17:29:29+00:00",
+ "at": "2026-12-07T18:21:31+00:00",
  "caveat": "PIPELINE VALIDATION, NOT MODEL ACCURACY. The demo fixture and the gold set were written by the same author from the same text, so this score is expected to be high. It shows that the deterministic pipeline (segmentation, amendment, grounding, matching) carries correct data end to end, and it records where the fixture itself disagrees with the gold set."
 }

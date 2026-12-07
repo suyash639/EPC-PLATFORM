@@ -40,3 +40,22 @@ def contract_doc(clause_ids=None):
     ids = clause_ids or list(CLAUSE_TEXT)
     return text_doc("contract", "\n".join(f"{c} {t}. {CLAUSE_TEXT[c]}" for c, t in
                                           [(c["id"], c["title"]) for c in SOURCE["contract"]["clauses"]] if c in ids))
+
+
+# ---------------------------------------------------------------- Phase 6A review step
+def confirm_open(reg, oid, reviewer="Test Reviewer", role=None):
+    """Do what a reviewer now must do before approving: confirm each field the validator could not settle
+    from the text (status 'unverified'). Contradicted fields are NOT touched: they need an edit or override."""
+    from epc_engine import review
+    o = reg.obligation(oid)
+    if role not in ("contracts_manager", "legal"):
+        role = "legal" if o.requires_legal else "contracts_manager"
+    for e in list(o.field_evidence):
+        if e.status == "unverified" and e.decision is None:
+            review.decide_field(reg, oid, e.field, reviewer, role, "checked against the clause text (test)")
+
+
+def approve_checked(reg, oid, reviewer, role, comment=""):
+    from epc_engine import review
+    confirm_open(reg, oid, reviewer, role)
+    review.approve(reg, oid, reviewer, role, comment)

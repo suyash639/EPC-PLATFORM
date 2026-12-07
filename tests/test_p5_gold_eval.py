@@ -34,11 +34,23 @@ def test_evaluator_detects_each_seeded_error(sample_docs, demo):
     assert ("G10", "no cap_pct") in errs                   # invented cap
     assert res["matches"]["G15"] is None                   # omitted claim notice
     assert ("G06", "obligated_party") in errs              # wrong party
+    assert ("G03", "obligated_party") in errs              # wrong party where the text names one (6A)
+    assert ("G13", "wastage_allowance_pct") in errs        # swapped numbers (6A)
     unsupported = set(res["unsupported_rate"]["ids"])
-    assert {"OBL-SCC12.1-01", "OBL-SCC12.3-02", "OBL-SCC26.1-01"} <= unsupported   # caught by grounding
-    assert "OBL-SCC9.1-01" not in unsupported              # wrong party is NOT detectable by grounding
-    assert res["numeric_accuracy"]["correct"] == 20 and res["obligation_recall"]["correct"] == 18
+    assert {"OBL-SCC12.1-01", "OBL-SCC12.3-02", "OBL-SCC26.1-01", "OBL-SCC4.1-01", "OBL-SCC16.2-01"} <= unsupported
+    assert "OBL-SCC9.1-01" not in unsupported              # text names no payer: held for review, not "wrong"
+    assert res["numeric_accuracy"]["correct"] == 18 and res["obligation_recall"]["correct"] == 18
     assert not next(r for r in res["issue_detection"]["rows"] if r["id"] == "I7")["detected"]
+
+
+def test_app_handles_every_seeded_error_without_the_gold_set(sample_docs, demo):
+    """Phase 6A: each injected error is blocked, held for a person, or flagged as a possible omission."""
+    from epc_engine.evaluate import seeded_detection
+    rows = seeded_detection(build_register([d.model_copy(deep=True) for d in sample_docs], SeededErrorProvider(demo)))
+    assert len(rows) == 7 and not [r for r in rows if r["app_outcome"].startswith("NOT")]
+    by = {r["clause"]: r["app_outcome"] for r in rows}
+    assert by["SCC 18.1"].startswith("flagged as possible omission")
+    assert by["SCC 9.1"].startswith("held")                # forced review only (text names nobody)
 
 
 def test_wrong_amendment_is_scored(sample_docs, demo):

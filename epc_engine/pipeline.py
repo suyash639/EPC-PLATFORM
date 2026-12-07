@@ -108,7 +108,7 @@ def build_register(documents: list[Document], provider, inputs: Optional[Inputs]
             kept = [o.model_copy(deep=True) for o in prev_obs.values() if o.clause_id == c.clause_id]
             for o in kept:
                 o.flags = [f for f in o.flags if not f.code.startswith("R")]
-                validate_obligation(o, c.current.text, corpus)
+                validate_obligation(o, c.current.text, corpus, c)
             reg.obligations += kept
             prev_status = next((x for x in previous.extraction if x.clause_id == c.clause_id), None)
             if prev_status:
@@ -122,7 +122,7 @@ def build_register(documents: list[Document], provider, inputs: Optional[Inputs]
                 o.obligation_id = o.obligation_id.replace(f"OBL-{c.clause_id.replace(' ', '')}-",
                                                           f"OBL-{c.clause_id.replace(' ', '')}@{c.doc_id}-")
         for o in obs:
-            validate_obligation(o, c.current.text, corpus)
+            validate_obligation(o, c.current.text, corpus, c)
             old = prev_obs.get(o.obligation_id)
             if old and old.review.status == "approved":
                 reg.audit.append(AuditEvent(actor="system", role="system", action="approval_reset",

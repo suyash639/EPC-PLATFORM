@@ -15,7 +15,7 @@ from epc_engine.models import HumanDecisions, Inputs
 from epc_engine.pipeline import SAMPLE_FILES, build_register
 from epc_engine.rules import dates, money
 from epc_engine.segment import segment
-from tests.conftest import CLAUSE_TEXT
+from tests.conftest import CLAUSE_TEXT, approve_checked, confirm_open
 
 
 @pytest.fixture(scope="module")
@@ -59,7 +59,11 @@ def test_stages4_to_10_extract_validate_risk_review_calc_export(uploaded, demo):
     assert {x.status for x in reg.extraction} == {"ok"} and len(reg.extraction) == 14
     assert len(reg.obligations) == 18 and {o.review.status for o in reg.obligations} == {"draft"}
     # 5. validation: all grounded, none blocked, page located by code
-    assert not any(o.blocked for o in reg.obligations)
+    assert not any(o.calc_blocking_flags for o in reg.obligations)
+    # Phase 6A: every number supported by its role wording; parties named by the text for 5 of 18
+    fe = [e for o in reg.obligations for e in o.field_evidence]
+    assert all(e.status == "supported" for e in fe if e.field != "obligated_party")
+    assert sum(e.status == "supported" for e in fe if e.field == "obligated_party") == 5
     assert all(o.validation.quote_found and o.validation.numbers_grounded and o.evidence.page for o in reg.obligations)
     # 6. risks
     assert {"R01", "R02", "R03", "R04", "R13"} <= {r.rule_code for r in reg.risks}
@@ -70,9 +74,9 @@ def test_stages4_to_10_extract_validate_risk_review_calc_export(uploaded, demo):
     for o in reg.obligations:
         if o.requires_legal:
             review.send_to_legal(reg, o.obligation_id, "C. Manager", "contracts_manager")
-            review.approve(reg, o.obligation_id, "L. Counsel", "legal", "12.3 x 26.1 reviewed")
+            approve_checked(reg, o.obligation_id, "L. Counsel", "legal", "12.3 x 26.1 reviewed")
         else:
-            review.approve(reg, o.obligation_id, "C. Manager", "contracts_manager")
+            approve_checked(reg, o.obligation_id, "C. Manager", "contracts_manager")
     # 8. calculations now on approved inputs
     assert money.ld_completion(reg, 42).basis_status == "approved"
     assert money.ld_completion(reg, 42).value == pytest.approx(6.0)

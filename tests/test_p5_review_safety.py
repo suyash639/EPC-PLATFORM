@@ -10,7 +10,7 @@ from epc_engine import review, store
 from epc_engine.ingest import load_pdf
 from epc_engine.pipeline import build_register, decide_amendment
 from epc_engine.rules import dates, money
-from tests.conftest import SAMPLE
+from tests.conftest import SAMPLE, approve_checked, confirm_open
 
 
 # ---------------------------------------------------------------- unapproved never exported
@@ -22,13 +22,13 @@ def test_export_equals_exactly_the_approved_set(reg, seed):
         act = rnd.choice(["approve", "reject", "legal", "edit", "none"])
         role = "legal" if o.requires_legal else "contracts_manager"
         if act == "approve":
-            review.approve(reg, o.obligation_id, "R", role)
+            approve_checked(reg, o.obligation_id, "R", role)
         elif act == "reject":
             review.reject(reg, o.obligation_id, "R", role, "test")
         elif act == "legal":
             review.send_to_legal(reg, o.obligation_id, "R", "contracts_manager")
         elif act == "edit":
-            review.approve(reg, o.obligation_id, "R", role)
+            approve_checked(reg, o.obligation_id, "R", role)
             review.edit(reg, o.obligation_id, "R", role, {"summary": o.summary + " (edited)"})
     approved = {o.obligation_id for o in reg.obligations if o.review.status == "approved"}
     exported = {r["obligation_id"] for r in json.loads(store.export_json(reg))["obligations"]}
@@ -46,7 +46,7 @@ def test_every_legal_item_needs_legal_role(reg):
         review.send_to_legal(reg, o.obligation_id, "CM", "contracts_manager")
         with pytest.raises(review.ReviewError):
             review.reject(reg, o.obligation_id, "CM", "contracts_manager", "x")
-        review.approve(reg, o.obligation_id, "Counsel", "legal")
+        approve_checked(reg, o.obligation_id, "Counsel", "legal")
         assert o.review.role == "legal"
     r02 = next(r for r in reg.risks if r.rule_code == "R02")
     review.acknowledge_risk(reg, r02.risk_id, "Counsel", "legal", "reviewed")
@@ -95,7 +95,7 @@ def test_amendment_decisions_are_audited(reg, demo, sample_docs):
 
 
 def test_audit_survives_save_and_load(reg, tmp_path):
-    review.approve(reg, "OBL-SCC4.1-01", "A", "contracts_manager")
+    approve_checked(reg, "OBL-SCC4.1-01", "A", "contracts_manager")
     back = store.load(store.save(reg, tmp_path / "r.json"))
     assert [e.model_dump() for e in back.audit] == [e.model_dump() for e in reg.audit]
 
@@ -137,8 +137,10 @@ def test_each_blocking_flag_prevents_approval_until_fixed(reg, code):
     if code == "UNGROUNDED_QUOTE":
         fix = {"evidence.quote": "liquidated damages at 1% of the Contract Price for each week of delay or part thereof"}
     review.edit(reg, oid, "A", "contracts_manager", fix)
+    assert not o.calc_blocking_flags
+    confirm_open(reg, oid, "A", "contracts_manager")      # a shorter quote may no longer name the party
     assert not o.blocked
-    review.approve(reg, oid, "A", "contracts_manager")
+    approve_checked(reg, oid, "A", "contracts_manager")
 
 
 # ---------------------------------------------------------------- previews until every source is approved
@@ -162,9 +164,9 @@ def test_calculation_is_preview_until_all_sources_approved(reg, name):
     fn, sources = CALCS[name]
     assert fn(reg).basis_status == "preview"
     for oid in sources[:-1]:                                    # partial approval is still a preview
-        review.approve(reg, oid, "A", "legal")
+        approve_checked(reg, oid, "A", "legal")
         assert fn(reg).basis_status == "preview"
-    review.approve(reg, sources[-1], "A", "legal")
+    approve_checked(reg, sources[-1], "A", "legal")
     assert fn(reg).basis_status == "approved"
     review.edit(reg, sources[0], "A", "legal", {"summary": "edited"})   # an edit returns it to preview
     assert fn(reg).basis_status == "preview"

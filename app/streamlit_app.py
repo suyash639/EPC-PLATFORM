@@ -39,9 +39,13 @@ VARIANTS = {
 }
 SEV_ICON = {"critical": "🟥 CRITICAL", "high": "🟧 HIGH", "medium": "🟨 MEDIUM", "low": "⬜ LOW"}
 STATUS_ICON = {"draft": "📝 draft", "approved": "✅ approved", "rejected": "❌ rejected", "needs_legal": "⚖️ legal"}
-BASIS = {"approved": "✅ approved inputs", "preview": "⚠️ PREVIEW (unapproved inputs)",
+BASIS = {"approved": "✅ from approved obligations (illustrative exposure, not an approved liability)", "preview": "⚠️ PREVIEW (unapproved inputs)",
          "missing": "⛔ cannot calculate", "needs_reviewer_choice": "✋ reviewer must choose",
-         "blocked": "⛔ blocked: source obligation failed validation", "invalid_input": "⛔ invalid input"}
+         "blocked": "⛔ blocked: source evidence failed or is unconfirmed", "invalid_input": "⛔ invalid input"}
+
+from epc_engine.llm.localconfig import load_local_env  # noqa: E402
+
+load_local_env()   # git-ignored .env; values never shown
 
 ss = st.session_state
 ss.setdefault("reg", None)
@@ -146,7 +150,9 @@ with st.sidebar:
     st.subheader("Reviewer")
     st.text_input("Name", key="reviewer_name")
     st.selectbox("Role", list(ROLE_LABELS), format_func=ROLE_LABELS.get, key="reviewer_role")
-    st.caption("Prototype identity: chosen here, not authenticated (A14).")
+    st.warning("**Prototype simulation, not authentication.** Name and role are typed here and are not "
+               "verified. Approvals and the audit log in this prototype cannot be attributed to a real, "
+               "authenticated person (A14).")
 
     st.subheader("Contract inputs")
     st.number_input("Contract Price (₹ Cr): illustrative (A1)", min_value=1.0, value=100.0, step=10.0, key="cp")
@@ -368,6 +374,38 @@ with tabs[2]:
                         f"· {chk(v.refs_resolved)} references resolved · "
                         f"{chk(not v.missing_params and not v.unknown_params)} parameters complete")
             st.json(o.parameters, expanded=True)
+            FE_ICON = {"supported": "✓ supported", "not_stated": "— not stated", "unverified": "✋ unverified",
+                       "contradicted": "⛔ contradicted", "not_found": "⛔ not in clause"}
+            if o.field_evidence:
+                st.markdown("**Field evidence** (deterministic check that each value and the responsible party "
+                            "are supported by the right wording, not just present in the clause)")
+                st.dataframe(pd.DataFrame([{
+                    "Field": e.field, "Value": str(e.value), "Meaning": e.meaning, "Status": FE_ICON[e.status],
+                    "Supporting text": e.source_text, "Source": e.source, "Why": e.reason,
+                    "Reviewer decision": (f"{e.decision.action} by {e.decision.reviewer} ({e.decision.role}): "
+                                          f"{e.decision.comment}" if e.decision else "—")}
+                    for e in o.field_evidence]), hide_index=True, width="stretch")
+                for e in [e for e in o.field_evidence if e.open and o.review.status != "approved"]:
+                    with st.container(border=True):
+                        kind = "Confirm" if e.status == "unverified" else "Override"
+                        st.markdown(f"**{kind} `{e.field}` = {e.value}** · {FE_ICON[e.status]} · {e.reason}")
+                        why_f = st.text_input("What did you check in the clause? (required, audited)",
+                                              key=f"fe_c_{o.obligation_id}_{e.field}")
+                        sure = True
+                        if e.status == "contradicted":
+                            st.caption("The clause wording contradicts this value. The normal fix is to edit "
+                                       "the value or reject. Override only if the validator is wrong.")
+                            sure = st.checkbox("I have read the clause and the validator is wrong here",
+                                               value=False, key=f"fe_x_{o.obligation_id}_{e.field}")
+                        if st.button(kind, key=f"fe_b_{o.obligation_id}_{e.field}",
+                                     disabled=not (sure and why_f.strip())):
+                            try:
+                                review.decide_field(reg, o.obligation_id, e.field, *reviewer(), why_f,
+                                                    override=e.status == "contradicted")
+                                flash("success", f"{kind} recorded in the audit log.")
+                                st.rerun()
+                            except ReviewError as exc:
+                                st.error(str(exc))
             if o.relationships:
                 st.caption("Relationships (recorded, not interpreted): " +
                            "; ".join(f"{r.type} {r.target} {('(' + r.scope + ')') if r.scope else ''}" for r in o.relationships))
@@ -424,6 +462,7 @@ with tabs[2]:
                     st.error(str(exc))
             with st.expander("✏️ Edit (creates a new draft; validation re-runs)"):
                 new_sum = st.text_area("Summary", o.summary, key=f"es_{o.obligation_id}")
+                new_party = st.text_input("Responsible party", o.obligated_party, key=f"epy_{o.obligation_id}")
                 new_quote = st.text_area("Quote", o.evidence.quote, key=f"eq_{o.obligation_id}")
                 new_params = st.text_area("Parameters (JSON)", json.dumps(o.parameters, indent=1),
                                           key=f"ep_{o.obligation_id}", height=180)
@@ -432,6 +471,8 @@ with tabs[2]:
                         changes = {}
                         if new_sum != o.summary:
                             changes["summary"] = new_sum
+                        if new_party != o.obligated_party:
+                            changes["obligated_party"] = new_party
                         if new_quote != o.evidence.quote:
                             changes["evidence.quote"] = new_quote
                         p = json.loads(new_params)
@@ -514,7 +555,7 @@ with tabs[4]:
     if not reg:
         st.info("Load documents first.")
     else:
-        st.caption("Risks come from a transparent rule library (R01–R15), not an AI score. Each one names its "
+        st.caption("Risks come from a transparent rule library (R01–R17), not an AI score. Each one names its "
                    "rule, clauses, why it has this severity, and who it is routed to.")
         for r in reg.risks:
             with st.container(border=True):

@@ -119,7 +119,7 @@ def key_dates(reg: ContractRegister) -> list[CalcResult]:
             out.append(missing("PBG validity required until", f"{g.obligation_id} parameters unusable ({exc})."))
 
     r = retention_ob(reg)
-    if r is not None and dlp.value is not None and r.blocked:
+    if r is not None and dlp.value is not None and r.calc_blocking_flags:
         out.append(blocked("Retention release: eligible after", [r]))
     elif r is not None and dlp.value is not None:
         out.append(CalcResult(

@@ -28,7 +28,8 @@ from typing import Any
 from .models import ContractRegister, Obligation, norm_text
 
 GOLD_PATH = Path(__file__).resolve().parents[1] / "data" / "gold" / "appendix_b_gold.json"
-UNSUPPORTED = ("UNGROUNDED_QUOTE", "UNGROUNDED_NUMBER", "INVALID_PARAMETER")
+# Phase 6A: a value the text contradicts (wrong role, wrong unit, wrong party) is also unsupported.
+UNSUPPORTED = ("UNGROUNDED_QUOTE", "UNGROUNDED_NUMBER", "INVALID_PARAMETER", "FIELD_CONTRADICTED", "PARTY_MISMATCH")
 
 
 def load_gold(path: Path = GOLD_PATH) -> dict:
@@ -156,7 +157,18 @@ def evaluate(reg: ContractRegister, gold: dict | None = None, source_text: dict 
     nums = [c for c in checks if c["kind"] == "number"]
     matched_oids = {o.obligation_id for o in m.values() if o is not None}
     unmatched_extracted = [o.obligation_id for o in obs if o.obligation_id not in matched_oids]
-    unsupported = [o.obligation_id for o in obs if any(f.code in UNSUPPORTED for f in o.flags)]
+    unsupported = [o.obligation_id for o in obs
+                   if any(f.code.split(":")[0] in UNSUPPORTED and f.blocking for f in o.flags)]
+    party = [c for c in checks if c["field"] == "obligated_party"]
+    missing = [{"gid": g["gid"], "clause_id": g["clause_id"], "anchor": g["anchor"]}
+               for g in gold["obligations"] if m[g["gid"]] is None]
+    from collections import Counter
+    from .risks import coverage_gaps
+    verdicts = Counter(f"{'party' if e.field == 'obligated_party' else 'field'}:{e.status}"
+                       for o in obs for e in o.field_evidence)
+    # deterministic calculation from THIS extraction, compared with the hand-worked value (6 weeks x 1% x 100)
+    from .rules import money
+    ld = money.ld_completion(reg, 42)
 
     # ---- amendments
     applied = [a for a in reg.amendments if a.status == "applied"]
@@ -191,6 +203,17 @@ def evaluate(reg: ContractRegister, gold: dict | None = None, source_text: dict 
         "false_amendments": false_targets,
         "clauses_with_new_versions": changed,
         "issue_detection": _ratio(sum(r["detected"] for r in issue_rows), len(issue_rows)) | {"rows": issue_rows},
+        "party_accuracy": _ratio(sum(c["ok"] for c in party), len(party)),
+        "missing_obligations": missing,
+        "possible_omissions_flagged_in_app": [{"clause_id": c, "sentence": t} for c, t in coverage_gaps(reg)],
+        "validator_verdicts": dict(sorted(verdicts.items())),
+        "held_for_review": sorted(o.obligation_id for o in obs if o.blocked),
+        "blocked_from_calculation": sorted(o.obligation_id for o in obs if o.calc_blocking_flags),
+        "calc_from_this_extraction": {"what": "SCC 12.1 LD for 42 days on CP Rs 100 Cr", "expected_by_hand": 6.0,
+                                      "status": ld.basis_status, "value": ld.value,
+                                      "correct": ld.value is not None and abs(ld.value - 6.0) < 1e-9},
+        "sample_size": {"clauses": len(gold["clauses"]), "obligations": len(gold["obligations"]),
+                        "scored_fields": len(checks)},
         "matches": {gid: (o.obligation_id if o else None) for gid, o in m.items()},
         "field_errors": [c for c in checks if not c["ok"]],
         "extraction_status": {x.clause_id: x.status for x in reg.extraction},
@@ -205,10 +228,15 @@ def to_markdown(res: dict, title: str, caveat: str) -> str:
             ("Obligation precision (extracted items matching gold)", res["obligation_precision"]),
             ("Obligation field accuracy", res["field_accuracy"]),
             ("Numerical extraction accuracy", res["numeric_accuracy"]),
+            ("Responsible-party accuracy (gold items with a party)", res["party_accuracy"]),
             ("Amendment identification: recall", res["amendment_recall"]),
             ("Amendment identification: precision", res["amendment_precision"]),
             ("Review issues detected", res["issue_detection"])]
-    lines = [f"## {title}", "", f"> {caveat}", "", f"Mode: `{res['mode']}`", "",
+    n = res["sample_size"]
+    lines = [f"## {title}", "", f"> {caveat}", "",
+             f"> **Sample size: {n['clauses']} clauses, {n['obligations']} gold obligations, {n['scored_fields']} "
+             f"scored fields, one document set.** This is far too small to establish production-grade accuracy; "
+             f"one error moves a rate by several points.", "", f"Mode: `{res['mode']}`", "",
              "| Metric | Result | Rate |", "|---|---|---|"]
     lines += [f"| {n} | {r['correct']} / {r['total']} | {pct(r)} |" for n, r in rows]
     u = res["unsupported_rate"]
@@ -217,8 +245,22 @@ def to_markdown(res: dict, title: str, caveat: str) -> str:
               f"- Clauses with a new version: {res['clauses_with_new_versions']}",
               f"- Extra clauses not in gold: {res['clause_extraction']['extra_clauses'] or 'none'}",
               f"- Extracted obligations not matching a gold item: {res['obligation_precision']['unmatched_extracted'] or 'none'}"]
+    lines += ["", "**Extraction quality vs calculation correctness.** The metrics above measure the extraction. "
+              "Calculation correctness is deterministic and is tested separately against hand-worked values "
+              "(tests/test_p5_hand_calcs.py). What reaches the calculator from THIS extraction:", "",
+              f"- {res['calc_from_this_extraction']['what']}: hand-worked ₹6.00 Cr; from this extraction: "
+              f"status `{res['calc_from_this_extraction']['status']}`, value "
+              f"{res['calc_from_this_extraction']['value']} "
+              f"({'correct' if res['calc_from_this_extraction']['correct'] else 'NOT the hand-worked value'}).",
+              f"- Validator verdicts on field evidence: {res['validator_verdicts']}",
+              f"- Obligations that cannot be approved until a person acts: {len(res['held_for_review'])}; "
+              f"blocked from any calculation: {res['blocked_from_calculation'] or 'none'}",
+              f"- Gold obligations not extracted (missing): "
+              f"{', '.join(x['gid'] + ' ' + x['clause_id'] for x in res['missing_obligations']) or 'none'}",
+              f"- Possible omissions flagged in the app (R17): "
+              f"{', '.join(sorted({x['clause_id'] for x in res['possible_omissions_flagged_in_app']})) or 'none'}"]
     if res["field_errors"]:
-        lines += ["", "Field errors:", "", "| Gold | Field | Expected | Got |", "|---|---|---|---|"]
+        lines += ["", "Individual failures (every wrong field):", "", "| Gold | Field | Expected | Got |", "|---|---|---|---|"]
         lines += [f"| {e['gid']} | {e['field']} | {e['expected']} | {str(e['got'])[:60]} |" for e in res["field_errors"]]
     missed = [r for r in res["issue_detection"]["rows"] if not r["detected"]]
     if missed:
@@ -228,15 +270,17 @@ def to_markdown(res: dict, title: str, caveat: str) -> str:
 
 # ---------------------------------------------------------------- evaluator self-check
 class SeededErrorProvider:
-    """Wraps the demo provider and injects five KNOWN errors of the kinds an LLM makes. Used only to
-    prove the evaluator and the validators detect them; it is not a model and never runs in the app."""
-    name, model, is_live = "seeded-errors", "demo+5-known-errors", False
+    """Wraps the demo provider and injects KNOWN errors of the kinds an LLM makes. Used only to prove the
+    evaluator and the in-app validators detect them; it is not a model and never runs in the app."""
+    name, model, is_live = "seeded-errors", "demo+7-known-errors", False
     ERRORS = {
         "SCC 12.1": "stale pre-corrigendum rate: rate_pct 1 -> 0.5",
         "SCC 12.3": "invented cap: cap_pct 10 added to the milestone LD",
         "SCC 18.1": "omission: the claim-notice obligation is dropped",
         "SCC 26.1": "paraphrased quote (not verbatim)",
-        "SCC 9.1": "wrong party: payment deadline assigned to the Contractor",
+        "SCC 9.1": "wrong party where the text names nobody: payment deadline assigned to the Contractor",
+        "SCC 4.1": "wrong party where the text names one: PBG deadline assigned to the Owner",
+        "SCC 16.2": "swapped numbers (L1): wastage allowance 1.5 and recovery multiplier 2.5",
     }
 
     def __init__(self, inner):
@@ -256,4 +300,28 @@ class SeededErrorProvider:
             obs[0]["quote"] = "The Contractor's liability is capped at the Contract Price."
         elif cid == "SCC 9.1":
             next(o for o in obs if o["category"] == "payment")["obligated_party"] = "Contractor"
+        elif cid == "SCC 4.1":
+            obs[0]["obligated_party"] = "Owner"
+        elif cid == "SCC 16.2":
+            obs[0]["parameters"]["wastage_allowance_pct"], obs[0]["parameters"]["recovery_multiplier"] = 1.5, 2.5
         return out
+
+
+def seeded_detection(reg: ContractRegister) -> list[dict]:
+    """For each injected error, what the APP (not the gold set) does about it."""
+    from .risks import coverage_gaps
+    gaps = {c for c, _ in coverage_gaps(reg)}
+    rows = []
+    for cid, what in SeededErrorProvider.ERRORS.items():
+        obs = reg.obligations_for(cid)
+        codes = sorted({f.code for o in obs for f in o.flags if f.blocking})
+        if not obs:
+            outcome = "flagged as possible omission (R17)" if cid in gaps else "NOT detected in the app"
+        elif any(o.calc_blocking_flags for o in obs):
+            outcome = "blocked: cannot be approved or calculated"
+        elif any(o.blocked for o in obs):
+            outcome = "held: cannot be approved until a person confirms"
+        else:
+            outcome = "NOT detected in the app"
+        rows.append({"clause": cid, "error": what, "app_outcome": outcome, "blocking_codes": codes})
+    return rows

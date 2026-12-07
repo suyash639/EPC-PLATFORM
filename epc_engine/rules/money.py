@@ -62,6 +62,9 @@ def ld(reg: ContractRegister, o: Optional[Obligation], days_late: int, label: st
         notes.append(f"{o.clause_id} states that another clause's ceiling does not apply. No cap from any "
                      f"other clause (including any aggregate liability cap) is applied or asserted: the "
                      f"interaction is routed to Legal (D9).")
+    elif cap is None:
+        notes.append(f"{o.clause_id} as extracted states no cap, so none is applied. The validator checked "
+                     f"the clause for cap wording (Phase 6A); confirm against the clause if in doubt.")
 
     def amount(r: str) -> tuple[int, float, float]:
         w = _weeks(days_late, r)

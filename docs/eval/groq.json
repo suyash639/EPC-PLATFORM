@@ -2,5 +2,5 @@
  "provider": "groq",
  "status": "not_run",
  "reason": "LLM_PROVIDER=groq but GROQ_API_KEY, GROQ_MODEL not set. Live mode cannot run; it will NOT fall back to demo mode. Set the variables or choose demo explicitly.",
- "at": "2026-12-07T17:29:30+00:00"
+ "at": "2026-12-07T18:21:31+00:00"
 }

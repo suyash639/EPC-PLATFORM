@@ -2,15 +2,21 @@
 
 Blocking flags (approval impossible until edited and re-validated):
   UNGROUNDED_QUOTE, UNGROUNDED_NUMBER, MISSING_PARAMETER, UNKNOWN_PARAMETER, INVALID_PARAMETER
-Non-blocking flags: MISSING_REFERENCE, NOT_STATED (clause silent -> human interpretation needed)
+  FIELD_CONTRADICTED:<field>, PARTY_MISMATCH        the text says otherwise (Phase 6A, grounding.py):
+                                                     edit, reject, or override with a recorded reason
+  FIELD_UNVERIFIED:<field>, PARTY_UNVERIFIED        the text does not settle it: a reviewer must confirm
+Non-blocking flags: MISSING_REFERENCE, NOT_STATED (clause silent -> human interpretation needed),
+  FIELD_CONFIRMED / FIELD_OVERRIDDEN (a recorded reviewer decision on a field)
 """
 from __future__ import annotations
 
 import re
-from typing import Any, Iterable
+import json
+from typing import Any, Iterable, Optional
 
+from . import grounding
 from .llm.prompts import PARAM_REGISTRY, registry_key
-from .models import Flag, Obligation, Validation, norm_text
+from .models import Clause, FieldEvidence, Flag, Obligation, Validation, norm_text
 
 # Parameters that feed arithmetic must be real numbers in a sane range (Phase 5 fix B2).
 NUMERIC = {"offset_value", "rate_pct", "cap_pct", "amount_pct", "validity_offset_value", "max_pct",
@@ -27,7 +33,10 @@ def param_problems(params: dict) -> list[str]:
     out = []
     for k, v in params.items():
         if k in NUMERIC:
-            if isinstance(v, bool) or not isinstance(v, (int, float)):
+            if v == "not_stated":
+                out.append(f"{k} is 'not_stated': the clause gives no value, so nothing can be calculated from "
+                           f"it (remove an optional parameter, or reject)")
+            elif isinstance(v, bool) or not isinstance(v, (int, float)):
                 out.append(f"{k} must be a number (got {v!r})")
             elif v < 0:
                 out.append(f"{k} must not be negative (got {v:g})")
@@ -68,11 +77,49 @@ def refs_in(text: str) -> list[str]:
     return [re.sub(r"\s+", " ", r) for r in REF.findall(text)]
 
 
-def validate_obligation(ob: Obligation, clause_text: str, corpus_ids: Iterable[str]) -> Obligation:
+PARTY_FIELDS = {"obligated_party", "supplied_by", "recipient"}
+OWN_PREFIXES = ("UNGROUNDED", "MISSING_", "UNKNOWN_", "NOT_STATED", "INVALID_", "FIELD_", "PARTY_")
+
+
+def _decision_key(e: FieldEvidence) -> str:
+    return json.dumps([e.field, e.value, e.status, e.source_text], default=str, sort_keys=True)
+
+
+def _code(e: FieldEvidence, kind: str) -> str:
+    """FIELD_CONTRADICTED:rate_pct, PARTY_MISMATCH (obligated party), PARTY_MISMATCH:supplied_by ..."""
+    party = e.field in PARTY_FIELDS
+    base = {"contradicted": "PARTY_MISMATCH" if party else "FIELD_CONTRADICTED",
+            "unverified": "PARTY_UNVERIFIED" if party else "FIELD_UNVERIFIED",
+            "confirmed": "PARTY_CONFIRMED" if party else "FIELD_CONFIRMED",
+            "overridden": "PARTY_OVERRIDDEN" if party else "FIELD_OVERRIDDEN"}[kind]
+    return base if e.field == "obligated_party" else f"{base}:{e.field}"
+
+
+def field_flags(ob: Obligation) -> list[Flag]:
+    out = []
+    for e in ob.field_evidence:
+        name = "Responsible party" if e.field == "obligated_party" else f"'{e.field}'"
+        if e.decision is not None and e.status in ("unverified", "contradicted"):
+            d = e.decision
+            out.append(Flag(code=_code(e, d.action), severity="info" if d.action == "confirmed" else "high",
+                            message=f"{name} was {e.status} by the validator ({e.reason}) and {d.action} by "
+                                    f"{d.reviewer} ({d.role}) at {d.at}: {d.comment}"))
+        elif e.status == "contradicted":
+            out.append(Flag(code=_code(e, "contradicted"), severity="critical", blocking=True,
+                            message=f"{name}: {e.reason} Edit the value, reject, or override with a reason."))
+        elif e.status == "unverified":
+            out.append(Flag(code=_code(e, "unverified"), severity="high", blocking=True,
+                            message=f"{name}: {e.reason}" + ("" if "confirm" in e.reason else
+                                                              " A reviewer must confirm it against the clause.")))
+    return out
+
+
+def validate_obligation(ob: Obligation, clause_text: str, corpus_ids: Iterable[str],
+                        clause: Optional[Clause] = None) -> Obligation:
     corpus = set(corpus_ids)
     text = norm_text(clause_text)
     v = Validation(schema_ok=True)
-    flags = [f for f in ob.flags if not f.code.startswith(("UNGROUNDED", "MISSING_", "UNKNOWN_", "NOT_STATED", "INVALID_"))]
+    flags = [f for f in ob.flags if not f.code.startswith(OWN_PREFIXES)]
 
     # quote found verbatim
     v.quote_found = bool(ob.evidence.quote) and norm_text(ob.evidence.quote) in text
@@ -124,5 +171,15 @@ def validate_obligation(ob: Obligation, clause_text: str, corpus_ids: Iterable[s
             flags.append(Flag(code=f"NOT_STATED:{k}", severity="medium",
                               message=f"The clause does not state '{k}'. A reviewer must decide; the tool "
                                       f"does not assume an answer."))
+    # field-level evidence (Phase 6A): role of each significant number, and the responsible party
+    decided = {_decision_key(e): e.decision for e in ob.field_evidence if e.decision is not None}
+    key = registry_key(ob.category, ob.obligation_type)
+    evidence = grounding.check_numbers(ob, key, text, clause) if isinstance(ob.parameters, dict) else []
+    evidence += grounding.check_party_params(ob, text, clause)
+    evidence.append(grounding.check_party(ob, text, clause))
+    for e in evidence:
+        e.decision = decided.get(_decision_key(e))
+    ob.field_evidence = evidence
+    flags += field_flags(ob)
     ob.validation, ob.flags = v, flags
     return ob

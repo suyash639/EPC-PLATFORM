@@ -9,7 +9,7 @@ from epc_engine.ingest import load_pdf
 from epc_engine.models import Inputs
 from epc_engine.pipeline import SAMPLE_FILES, build_register, decide_amendment
 from epc_engine.rules import money
-from tests.conftest import SAMPLE
+from tests.conftest import SAMPLE, approve_checked, confirm_open
 
 
 def test_full_workflow_demo(sample_docs, demo):
@@ -20,16 +20,16 @@ def test_full_workflow_demo(sample_docs, demo):
     for o in reg.obligations:
         if o.requires_legal:
             review.send_to_legal(reg, o.obligation_id, "CM", "contracts_manager")
-            review.approve(reg, o.obligation_id, "Counsel", "legal")
+            approve_checked(reg, o.obligation_id, "Counsel", "legal")
         else:
-            review.approve(reg, o.obligation_id, "CM", "contracts_manager")
+            approve_checked(reg, o.obligation_id, "CM", "contracts_manager")
     assert money.ld_completion(reg, 42).basis_status == "approved"
     out = json.loads(store.export_json(reg))
     assert len(out["obligations"]) == 18 and all(r["tag"] == "[Human]" for r in out["obligations"])
 
 
 def test_rebuild_keeps_reviews_for_unchanged_clauses(reg, demo):
-    review.approve(reg, "OBL-SCC4.1-01", "CM", "contracts_manager")
+    approve_checked(reg, "OBL-SCC4.1-01", "CM", "contracts_manager")
     again = build_register(reg.documents, demo, previous=reg)
     assert again.obligation("OBL-SCC4.1-01").review.status == "approved"
 

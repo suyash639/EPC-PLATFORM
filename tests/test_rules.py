@@ -3,6 +3,8 @@ from datetime import date
 
 import pytest
 
+from tests.conftest import approve_checked, confirm_open
+
 from epc_engine import review
 from epc_engine.models import Inputs
 from epc_engine.rules import dates, money
@@ -56,7 +58,7 @@ def test_ld_completion_capped_and_uses_corrigendum_rate(reg):
 
 def test_ld_completion_preview_until_approved(reg):
     assert money.ld_completion(reg, 42).basis_status == "preview"
-    review.approve(reg, "OBL-SCC12.1-01", "R1", "contracts_manager")
+    approve_checked(reg, "OBL-SCC12.1-01", "R1", "contracts_manager")
     assert money.ld_completion(reg, 42).basis_status == "approved"
 
 

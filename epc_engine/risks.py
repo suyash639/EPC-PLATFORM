@@ -8,6 +8,8 @@ The rules also attach routing flags to obligations (e.g. R02 -> requires Legal t
 """
 from __future__ import annotations
 
+import re
+
 import math
 
 from .models import ContractRegister, Flag, Obligation, Risk
@@ -173,9 +175,25 @@ def evaluate(reg: ContractRegister) -> list[Risk]:
 
     # R12 validation failure
     for o in reg.obligations:
-        if o.blocked:
-            add("R12", f"{o.obligation_id} failed validation", "high", "Cannot be approved as extracted.",
-                "; ".join(f.message for f in o.flags if f.blocking), [o.clause_id], route=["reviewer"])
+        if o.calc_blocking_flags:
+            add("R12", f"{o.obligation_id} failed validation", "high", "Cannot be approved or used in a "
+                "calculation as extracted.", "; ".join(f.message for f in o.calc_blocking_flags),
+                [o.clause_id], route=["reviewer"])
+    # R17 (Phase 6A) possible omission: a sentence with duty wording that no obligation quotes
+    for cid, sent in coverage_gaps(reg):
+        add("R17", f"{cid}: wording not covered by any extracted obligation", "medium",
+            "Medium: a duty may have been missed by extraction; an omission cannot fail any other check.",
+            f"This sentence contains duty wording but no obligation in the register quotes it: \"{sent}\". "
+            f"Check whether an obligation is missing.", [cid], route=["reviewer"])
+    # R16 (Phase 6A) the text does not name the responsible party: a person must confirm it
+    unnamed = [o for o in reg.obligations if any(f.code == "PARTY_UNVERIFIED" for f in o.flags)]
+    if unnamed:
+        add("R16", f"Responsible party not named in the text for {len(unnamed)} obligation(s)", "medium",
+            "Medium: the extracted party may be right, but the clause wording does not prove it; nothing "
+            "can be approved until a reviewer confirms it.",
+            "The tool does not guess who is responsible. Affected: "
+            + ", ".join(o.obligation_id for o in unnamed) + ".",
+            sorted({o.clause_id for o in unnamed}), route=["reviewer"])
     for x in reg.extraction:
         if x.status in ("failed", "not_available_in_demo"):
             add("R12", f"{x.clause_id} not extracted", "high", "Clause has no obligations in the register.",
@@ -219,3 +237,26 @@ def evaluate(reg: ContractRegister) -> list[Risk]:
     for i, r in enumerate(risks, 1):
         r.risk_id = f"RSK-{i:03d}"
     return risks
+
+
+DUTY_WORDS = re.compile(r"\b(?:shall|will|must|may|is required to|agrees to)\b", re.I)
+
+
+def coverage_gaps(reg) -> list[tuple[str, str]]:
+    """(clause, sentence) pairs where a sentence with duty wording is not quoted by any obligation.
+    Clauses whose extraction failed are already reported by R12 and are skipped here."""
+    from .grounding import sentences
+    from .models import norm_text
+    done = {x.clause_id for x in reg.extraction if x.status in ("ok", "no_obligations")}
+    out = []
+    for c in reg.clauses:
+        if c.kind != "clause" or c.clause_id not in done:
+            continue
+        text = norm_text(c.current.text)
+        quotes = [norm_text(o.evidence.quote) for o in reg.obligations if o.clause_id == c.clause_id
+                  and o.review.status != "rejected"]
+        for a, b in sentences(text):
+            sent = text[a:b].strip()
+            if DUTY_WORDS.search(sent) and not any(sent in q or (q and q in sent) for q in quotes):
+                out.append((c.clause_id, sent))
+    return out
