@@ -2,7 +2,7 @@
 
 | File | What it is |
 |---|---|
-| `EPC_Product_Decision_Rationale_Report.pdf` | Supplementary decision rationale report (22 pages, v1.3, 8 Dec 2026). **Not** the official four-page submission. |
+| `EPC_Product_Decision_Rationale_Report.pdf` | Supplementary decision rationale report (23 pages, v1.3, 8 Dec 2026). **Not** the official four-page submission. |
 | `EPC_Product_Decision_Rationale_Report.docx` | Editable source of the same report. |
 | `source/diagrams/*.svg` / `*.png` | Source diagrams (SVG) and the 2× PNG renders used in the report. |
 | `source/make_diagrams.py` | Regenerates the SVG diagrams. |
