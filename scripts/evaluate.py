@@ -1,4 +1,4 @@
-"""Run the gold-set evaluation (Phase 5) and write docs/eval/<mode>.{json,md}.
+"""Run the gold-set evaluation and write workspace/eval/<mode>.{json,md}.
 
     python scripts/evaluate.py --provider demo          # pipeline validation (NOT model accuracy)
     python scripts/evaluate.py --provider seeded        # evaluator self-check: 7 known injected errors
@@ -86,7 +86,7 @@ def run_one(name: str, out: Path, stamp: str, source_text: dict) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--provider", default="demo", choices=["demo", "seeded", "groq", "gemini", "live"])
-    ap.add_argument("--out", default=str(ROOT / "docs" / "eval"))
+    ap.add_argument("--out", default=str(ROOT / "workspace" / "eval"))
     a = ap.parse_args()
     load_local_env()                       # git-ignored local file; values are never printed
     out = Path(a.out)

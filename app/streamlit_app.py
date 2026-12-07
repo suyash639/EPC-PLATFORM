@@ -193,9 +193,9 @@ tabs = st.tabs(["1 · Documents", "2 · Clauses & amendments", "3 · Obligation 
 with tabs[0]:
     c1, c2 = st.columns([1, 1])
     with c1:
-        st.markdown("**Fictional sample** (generated from assignment Appendix B, D29): SCC (3 pages) and "
+        st.markdown("**Fictional sample** (Appendix B): SCC (3 pages) and "
                     "Corrigendum No. 2 as a separate document.")
-        picked = st.multiselect("Add failure-case variants (Phase 5 demonstrations)", list(VARIANTS))
+        picked = st.multiselect("Add failure-case variants", list(VARIANTS))
         if st.button("▶ Load sample and run", type="primary"):
             docs = [load_pdf(p) for p in SAMPLE_FILES]
             for name in picked:
@@ -219,7 +219,7 @@ with tabs[0]:
             except ValueError as exc:
                 st.error(str(exc))
         st.caption("In demo mode, text that is not the exact sample returns 'not available in demo mode'. "
-                   "Nothing is invented (E13).")
+                   "Nothing is invented.")
 
     reg = ss.reg
     if reg:

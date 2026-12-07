@@ -98,7 +98,14 @@ def test_scc_26_1_not_applied_to_milestone_ld(reg):
     assert "SCC 26.1" in risk.clauses and risk.requires_role == "legal"
 
 
-@pytest.mark.skipif(not ORIGINAL.exists(), reason="original assignment PDF not on this machine (not in repo, D29)")
+def _has_original_pdf() -> bool:
+    try:
+        return ORIGINAL.is_file()
+    except OSError:
+        return False
+
+
+@pytest.mark.skipif(not _has_original_pdf(), reason="original assignment PDF not accessible (not in repo, D29)")
 def test_sample_text_is_verbatim_from_original_assignment():
     import importlib.util
     spec = importlib.util.spec_from_file_location("vg", Path(__file__).resolve().parents[1] / "scripts" / "verify_gold.py")
