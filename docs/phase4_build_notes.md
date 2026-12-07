@@ -1,5 +1,7 @@
 # Phase 4 — Build notes: what was built, how it maps to the design, what is verified
 
+> **Updated by Phase 5:** testing found and fixed 11 bugs (B1–B11). R13 is now worded as a *possibility* (D36), SCC 12.3 shows one figure only when both computed readings are equal (D37), and manual amendments keep full provenance (D38). R15 and the `blocked` / `invalid_input` calculation states were added (pending D40–D41). See `phase5_testing_and_failure_analysis.md`. The figures below are as of Phase 4.
+
 Status as of 2026-12-07:
 - The MVP is implemented and runs locally.
 - 74 automated tests pass: `pytest`, 1.6 s, no network.

@@ -1,0 +1,307 @@
+{
+ "mode": "DEMO: hand-authored reference extractions for the Appendix B sample (not model output)",
+ "clause_extraction": {
+  "correct": 14,
+  "total": 14,
+  "rate": 1.0,
+  "extra_clauses": [],
+  "rows": [
+   {
+    "clause_id": "SCC 1.4",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 4.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 7.2",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 9.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 12.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 12.3",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 14.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 14.2",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 16.2",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 18.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 19.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 22.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 25.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   },
+   {
+    "clause_id": "SCC 26.1",
+    "found": true,
+    "page_ok": true,
+    "text_verbatim": true
+   }
+  ]
+ },
+ "obligation_recall": {
+  "correct": 18,
+  "total": 19,
+  "rate": 0.9474
+ },
+ "obligation_precision": {
+  "correct": 17,
+  "total": 17,
+  "rate": 1.0,
+  "unmatched_extracted": []
+ },
+ "field_accuracy": {
+  "correct": 67,
+  "total": 76,
+  "rate": 0.8816
+ },
+ "numeric_accuracy": {
+  "correct": 20,
+  "total": 22,
+  "rate": 0.9091
+ },
+ "unsupported_rate": {
+  "count": 3,
+  "total": 17,
+  "rate": 0.1765,
+  "ids": [
+   "OBL-SCC12.1-01",
+   "OBL-SCC12.3-02",
+   "OBL-SCC26.1-01"
+  ]
+ },
+ "amendment_recall": {
+  "correct": 1,
+  "total": 1,
+  "rate": 1.0
+ },
+ "amendment_precision": {
+  "correct": 1,
+  "total": 1,
+  "rate": 1.0
+ },
+ "false_amendments": [],
+ "clauses_with_new_versions": [
+  "SCC 12.1"
+ ],
+ "issue_detection": {
+  "correct": 7,
+  "total": 8,
+  "rate": 0.875,
+  "rows": [
+   {
+    "id": "I1",
+    "what": "SCC 12.1 financial term amended by Corrigendum No. 2",
+    "detected": true
+   },
+   {
+    "id": "I2",
+    "what": "SCC 12.3 x SCC 26.1 interaction routed to Legal",
+    "detected": true
+   },
+   {
+    "id": "I3",
+    "what": "Annexure P-3 not in the document set",
+    "detected": true
+   },
+   {
+    "id": "I4",
+    "what": "SCC 12.3 part-week counting not stated",
+    "detected": true
+   },
+   {
+    "id": "I5",
+    "what": "SCC 7.2 recovery method not stated",
+    "detected": true
+   },
+   {
+    "id": "I6",
+    "what": "Possible missing Corrigendum No. 1",
+    "detected": true
+   },
+   {
+    "id": "I7",
+    "what": "Claim notice 14 days with deemed-waiver consequence (time bar)",
+    "detected": false
+   },
+   {
+    "id": "I8",
+    "what": "Set-off across other contracts",
+    "detected": true
+   }
+  ]
+ },
+ "matches": {
+  "G01": "OBL-SCC1.4-01",
+  "G02": "OBL-SCC1.4-02",
+  "G03": "OBL-SCC4.1-01",
+  "G04": "OBL-SCC4.1-02",
+  "G05": "OBL-SCC7.2-01",
+  "G06": "OBL-SCC9.1-01",
+  "G07": "OBL-SCC9.1-02",
+  "G08": "OBL-SCC12.1-01",
+  "G09": "OBL-SCC12.3-01",
+  "G10": "OBL-SCC12.3-02",
+  "G11": "OBL-SCC14.1-01",
+  "G12": "OBL-SCC14.2-01",
+  "G13": "OBL-SCC16.2-01",
+  "G14": "OBL-SCC16.2-01",
+  "G15": null,
+  "G16": "OBL-SCC19.1-01",
+  "G17": "OBL-SCC22.1-01",
+  "G18": "OBL-SCC25.1-01",
+  "G19": "OBL-SCC26.1-01"
+ },
+ "field_errors": [
+  {
+   "gid": "G06",
+   "field": "obligated_party",
+   "kind": "text",
+   "expected": "Owner",
+   "got": "Contractor",
+   "ok": false
+  },
+  {
+   "gid": "G08",
+   "field": "rate_pct",
+   "kind": "number",
+   "expected": 1,
+   "got": 0.5,
+   "ok": false
+  },
+  {
+   "gid": "G10",
+   "field": "no cap_pct",
+   "kind": "text",
+   "expected": "absent",
+   "got": 10,
+   "ok": false
+  },
+  {
+   "gid": "G15",
+   "field": "obligated_party",
+   "kind": "text",
+   "expected": "Contractor",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G15",
+   "field": "days",
+   "kind": "number",
+   "expected": 14,
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G15",
+   "field": "recipient",
+   "kind": "text",
+   "expected": "Engineer-in-Charge",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G15",
+   "field": "form",
+   "kind": "text",
+   "expected": "writing",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G15",
+   "field": "consequence",
+   "kind": "text",
+   "expected": "waived",
+   "got": null,
+   "ok": false
+  },
+  {
+   "gid": "G15",
+   "field": "from_event",
+   "kind": "text",
+   "expected": "event",
+   "got": null,
+   "ok": false
+  }
+ ],
+ "extraction_status": {
+  "SCC 1.4": "ok",
+  "SCC 4.1": "ok",
+  "SCC 7.2": "ok",
+  "SCC 9.1": "ok",
+  "SCC 12.1": "ok",
+  "SCC 12.3": "ok",
+  "SCC 14.1": "ok",
+  "SCC 14.2": "ok",
+  "SCC 16.2": "ok",
+  "SCC 18.1": "no_obligations",
+  "SCC 19.1": "ok",
+  "SCC 22.1": "ok",
+  "SCC 25.1": "ok",
+  "SCC 26.1": "ok"
+ },
+ "at": "2026-12-07T17:29:29+00:00",
+ "caveat": "EVALUATOR SELF-CHECK. Demo output with five known injected errors. Each one must show up as a drop in the matching metric; otherwise the evaluator is not trustworthy for live runs.",
+ "injected_errors": {
+  "SCC 12.1": "stale pre-corrigendum rate: rate_pct 1 -> 0.5",
+  "SCC 12.3": "invented cap: cap_pct 10 added to the milestone LD",
+  "SCC 18.1": "omission: the claim-notice obligation is dropped",
+  "SCC 26.1": "paraphrased quote (not verbatim)",
+  "SCC 9.1": "wrong party: payment deadline assigned to the Contractor"
+ }
+}

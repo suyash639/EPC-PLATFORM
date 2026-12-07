@@ -10,7 +10,7 @@ from datetime import date
 from typing import Optional
 
 from ..models import CalcResult, ContractRegister, Obligation
-from .common import ILLUSTRATIVE, basis, cr, find, missing, notes_for
+from .common import ILLUSTRATIVE, basis, blocked, cr, find, invalid, missing, notes_for
 
 ROUNDING_CHOICES = {
     "up": "count any part week as a full week",
@@ -48,6 +48,10 @@ def _rounding_for(reg: ContractRegister, o: Obligation) -> tuple[Optional[str], 
 def ld(reg: ContractRegister, o: Optional[Obligation], days_late: int, label: str) -> CalcResult:
     if o is None:
         return missing(label, "LD obligation not extracted or rejected.")
+    if (b := blocked(label, [o])):
+        return b
+    if days_late < 0:
+        return invalid(label, f"days late must be 0 or more (got {days_late}).")
     cp = reg.inputs.contract_price_cr
     p = o.parameters
     rate, cap = float(p["rate_pct"]), p.get("cap_pct")
@@ -69,14 +73,21 @@ def ld(reg: ContractRegister, o: Optional[Obligation], days_late: int, label: st
     if rounding is None:
         w_up, pct_up, a_up = amount("up")
         w_dn, pct_dn, a_dn = amount("completed_weeks")
-        if w_up == w_dn:
+        # D34 safeguard: one figure only when both readings genuinely give the same amount
+        # (computed both ways and compared, not inferred from the day count).
+        if math.isclose(a_up, a_dn, rel_tol=0, abs_tol=1e-9):
+            why_same = (f"{days_late} days is a whole number of weeks" if w_up == w_dn else
+                        f"both readings reach the {float(cap):g}% cap")
             return CalcResult(
                 name=label, value=round(a_up, 4), display=cr(a_up),
-                formula=f"{rate:g}% × {w_up} week(s) [{days_late} days = whole weeks] = {pct_up:g}% × CP {cr(cp)}",
-                inputs={"days_late": days_late, "weeks": w_up, "rate_pct": rate, "contract_price_cr": cp},
+                formula=(f"Reading A ({ROUNDING_CHOICES['completed_weeks']}): {w_dn} wk → {pct_dn:g}% = {cr(a_dn)}. "
+                         f"Reading B ({ROUNDING_CHOICES['up']}): {w_up} wk → {pct_up:g}% = {cr(a_up)}. "
+                         f"Both equal, so one figure is shown (CP {cr(cp)})."),
+                inputs={"days_late": days_late, "weeks_reading_a": w_dn, "weeks_reading_b": w_up,
+                        "rate_pct": rate, "contract_price_cr": cp},
                 source_clauses=[o.clause_id], assumptions=assumptions, basis_status=basis([o]),
-                notes=notes + [f"{days_late} days is a whole number of weeks, so the part-week question "
-                               f"({why}) does not change this figure."])
+                notes=notes + [f"Part weeks: {why}. Both readings were computed and give the same amount "
+                               f"({why_same}), so the open question does not change this figure (D34)."])
         return CalcResult(
             name=label, value=None, basis_status="needs_reviewer_choice",
             display=f"Reviewer must choose: {cr(a_dn)} – {cr(a_up)}",
@@ -125,6 +136,10 @@ def retention(reg: ContractRegister, bills: list[tuple[date, float]]) -> CalcRes
     o = find(reg, lambda o: o.category == "retention")
     if o is None:
         return missing("Retention held", "retention obligation not extracted.")
+    if (b := blocked("Retention held", [o])):
+        return b
+    if any(g < 0 for _, g in bills):
+        return invalid("Retention held", "bill amounts must not be negative.")
     pct = float(o.parameters["retention_pct"])
     rows, cum = [], 0.0
     for i, (d, gross) in enumerate(bills, 1):
@@ -152,6 +167,10 @@ def advance_schedule(reg: ContractRegister, bills: list[tuple[date, float]],
     o = find(reg, lambda o: o.category == "advance")
     if o is None:
         return missing("Mobilisation advance recovery", "advance obligation not extracted.")
+    if (b := blocked("Mobilisation advance recovery", [o])):
+        return b
+    if any(g < 0 for _, g in bills) or (advance_pct is not None and advance_pct < 0):
+        return invalid("Mobilisation advance recovery", "bill amounts and the advance % must not be negative.")
     p = o.parameters
     cp = reg.inputs.contract_price_cr
     max_pct = float(p["max_pct"])
@@ -206,6 +225,13 @@ def wastage_recovery(reg: ContractRegister, issued: float, accounted: float, iss
     o = find(reg, lambda o: o.category == "material")
     if o is None:
         return missing("Owner-supplied material wastage recovery", "material obligation not extracted.")
+    if (b := blocked("Owner-supplied material wastage recovery", [o])):
+        return b
+    if min(issued, accounted, issue_rate) < 0:
+        return invalid("Owner-supplied material wastage recovery", "quantities and the issue rate must not be negative.")
+    if accounted > issued:
+        return invalid("Owner-supplied material wastage recovery",
+                       f"quantity accounted for ({accounted:g}) exceeds quantity issued ({issued:g}); check the records.")
     p = o.parameters
     allow = float(p["wastage_allowance_pct"]) / 100 * issued
     wasted = max(0.0, issued - accounted)
@@ -225,6 +251,8 @@ def variation_check(reg: ContractRegister, change_cr: float) -> CalcResult:
     o = find(reg, lambda o: o.category == "variation")
     if o is None:
         return missing("Variation band", "variation obligation not extracted.")
+    if (b := blocked("Variation band", [o])):
+        return b
     cp = reg.inputs.contract_price_cr
     band = float(o.parameters["band_pct"])
     pct = change_cr / cp * 100

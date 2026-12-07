@@ -35,7 +35,13 @@ def approved_records(reg: ContractRegister) -> list[dict]:
             "parameters": o.parameters, "conditions": o.conditions, "consequence": o.consequence,
             "relationships": [r.model_dump() for r in o.relationships],
             "source_doc": o.evidence.doc_id, "source_page": o.evidence.page, "quote": o.evidence.quote,
-            "amended_by": [f"{a.source} ({a.doc_id} p.{a.page})" for a in o.amendment_evidence],
+            "amended_by": [f"{a.source} ({a.doc_id} p.{a.page})" + (
+                f"; recorded manually by {a.recorded_by} ({a.recorded_role}) at {a.recorded_at}"
+                if a.parsed_by == "human" else "") for a in o.amendment_evidence],
+            "amendment_changes": [{"source": a.source, "doc_id": a.doc_id, "page": a.page, "before": a.old_text,
+                                   "after": a.new_text, "parsed_by": a.parsed_by, "recorded_by": a.recorded_by,
+                                   "recorded_role": a.recorded_role, "recorded_at": a.recorded_at}
+                                  for a in o.amendment_evidence],
             "interpretations": [i.model_dump() for i in reg.interpretations if i.obligation_id == o.obligation_id],
             "consumers": o.consumers, "flags": [f.code for f in o.flags],
             "extracted_by": f"{o.provenance.origin}:{o.provenance.provider}/{o.provenance.model}",

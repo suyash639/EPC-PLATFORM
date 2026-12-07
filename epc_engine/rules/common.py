@@ -62,6 +62,22 @@ def missing(name: str, what: str) -> CalcResult:
                       notes=[f"Cannot calculate: {what}"])
 
 
+def blocked(name: str, obs: list[Optional[Obligation]]) -> Optional[CalcResult]:
+    """No figure from an obligation that failed validation: not even a preview (Phase 5 fix B1)."""
+    bad = [o for o in obs if o is not None and o.blocked]
+    if not bad:
+        return None
+    return CalcResult(
+        name=name, basis_status="blocked", display="—", source_clauses=ids(bad),
+        notes=[f"Cannot calculate: {o.obligation_id} ({o.clause_id}) has blocking validation flags ("
+               + ", ".join(f.code for f in o.flags if f.blocking) + "). Fix or reject it first." for o in bad])
+
+
+def invalid(name: str, why: str) -> CalcResult:
+    """Rejected user input (Phase 5 fix B3/B6): no figure is produced."""
+    return CalcResult(name=name, basis_status="invalid_input", display="—", notes=[f"Invalid input: {why}"])
+
+
 def cr(x: float) -> str:
     return f"₹{x:,.2f} Cr"
 

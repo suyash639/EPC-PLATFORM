@@ -24,6 +24,10 @@ def evaluate(reg: ContractRegister) -> list[Risk]:
     risks: list[Risk] = []
     obs = [o for o in reg.obligations if o.review.status != "rejected"]
 
+    def _num(v) -> bool:
+        """Only real positive numbers feed risk arithmetic; anything else is caught by validation (fix B2)."""
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0
+
     def add(code, title, sev, why, rationale, clauses, role="contracts_manager", route=()):
         risks.append(Risk(risk_id=f"RSK-{len(risks) + 1:03d}", rule_code=code, title=title, severity=sev,
                           why_severity=why, rationale=rationale, clauses=list(dict.fromkeys(clauses)),
@@ -38,7 +42,7 @@ def evaluate(reg: ContractRegister) -> list[Risk]:
             continue
         extra = ""
         for o in hit:
-            if o.category == "ld" and o.parameters.get("cap_pct") and o.parameters.get("rate_pct"):
+            if o.category == "ld" and _num(o.parameters.get("cap_pct")) and _num(o.parameters.get("rate_pct")):
                 extra = (f" At the amended rate the {o.parameters['cap_pct']:g}% cap is reached after "
                          f"{math.ceil(float(o.parameters['cap_pct']) / float(o.parameters['rate_pct']))} weeks.")
             _flag(o, "R01", "high", f"Amended by {a.source_label}: \"{a.old_text}\" → \"{a.new_text}\".")
@@ -153,7 +157,8 @@ def evaluate(reg: ContractRegister) -> list[Risk]:
     for o in obs:
         p = o.parameters
         if o.obligation_type == "deadline" and str(p.get("from_event", "")).upper() == "LOA" \
-                and str(p.get("offset_unit", "")).startswith("day") and float(p.get("offset_value", 999)) <= 30:
+                and str(p.get("offset_unit", "")).startswith("day") and _num(p.get("offset_value")) \
+                and p["offset_value"] <= 30:
             add("R10", f"{p['offset_value']:g}-day deadline from LOA ({o.clause_id})", "high",
                 "Deadline ≤ 30 days.", f"{o.summary} Must be planned before award.",
                 [o.clause_id], role="finance", route=["treasury"])
@@ -181,11 +186,25 @@ def evaluate(reg: ContractRegister) -> list[Risk]:
     if nums:
         gaps = [n for n in range(1, nums[-1]) if n not in nums]
         if gaps:
-            add("R13", "Corrigendum " + ", ".join(f"No. {g}" for g in gaps) + " not in the document set", "high",
-                "May hide a changed financial term.",
-                f"Corrigendum No. {nums[-1]} implies earlier corrigenda. If they exist and amend clauses, "
-                f"the register is incomplete. Confirm with the tender file.",
+            add("R13", "Possible missing corrigendum: " + ", ".join(f"No. {g}" for g in gaps)
+                + " not found in the documents provided", "high",
+                "If it exists, it may change a financial term; the numbering alone cannot tell.",
+                f"The documents include Corrigendum No. {nums[-1]}, and the numbering suggests earlier "
+                f"corrigenda may exist. This is an inference from numbering only, not proof that a document "
+                f"is missing: the numbering may be per-package, or No. "
+                + ", ".join(map(str, gaps)) + " may have been withdrawn or never issued. Confirm with the "
+                f"tender file before relying on the register.",
                 [f"Corrigendum No. {n}" for n in nums], route=["contracts manager"])
+
+    # R15 same clause number in more than one document (Phase 5, B11)
+    cids = [c.clause_id for c in reg.clauses if c.kind == "clause"]
+    for cid in sorted({i for i in cids if cids.count(i) > 1}):
+        docs = [c.doc_id for c in reg.clauses if c.clause_id == cid]
+        add("R15", f"{cid} appears in {len(docs)} documents", "critical",
+            "The register cannot tell which text is the contract.",
+            f"{cid} is in {', '.join(docs)}. Its obligations are blocked and no amendment to it is applied "
+            f"until a person removes the superseded document or confirms which is current.",
+            [cid], route=["contracts manager"])
 
     # R14 amendment not applied
     for a in reg.amendments:

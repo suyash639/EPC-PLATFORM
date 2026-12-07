@@ -25,9 +25,12 @@ Status:
 | A15 | Mobilisation advance is disbursed on a reviewer-entered date (default: LOA date) at the full 10% maximum | SCC 7.2 says "up to 10%"; the disbursement date is not stated | Advance recovery and interest | Labelled in app |
 | A16 | When actual MC/FA dates are not entered, planned dates are used: MC = LOA + 14 m (SCC 12.3) and FA = completion due (SCC 1.4) | Actual dates are unknown at award | DLP end, PBG validity, retention release, all labelled "planned" | Labelled in app |
 | A17 | Calculations treat the 8" pipe threshold, rates and percentages exactly as worded. "Contract Price" means the original Contract Price, with no variations | Appendix B does not define Contract Price adjustments | LD, caps, advance band | Labelled in app |
+| A18 | The SCC 16.2 wastage allowance (2.5%) is measured as a percentage of the quantity issued | The clause does not say "2.5% of" what | Wastage recovery | Labelled in app. Was used in code but missing from this register until Phase 5 |
+| A19 | A key date's trigger is recognised by keywords: "LOA" / "Letter of Acceptance" for award-based dates and "certif…" for payment. Any other trigger (e.g. "site handover") is reported as "cannot calculate", not guessed | The tool knows only the LOA and certification dates the user enters | Key dates, payment due | Shown in the calculation note (Phase 5, D43) |
+| A20 | Gold-set page numbers are pages of the generated sample PDFs; the original assignment has no clause page numbers | D29: the sample is regenerated, not the original | Gold-set clause accuracy | Stated in the gold-set metadata |
 
 ## Open interpretation questions (not assumptions: these are routed to a human and never resolved by the tool)
 - SCC 12.3 × SCC 26.1: does the 100% aggregate cap bound milestone LD? Routed to **Legal** (D9).
 - SCC 12.3 part-week rounding: the clause lacks "or part thereof". The **reviewer chooses** and no default is applied (D25).
 - SCC 14.2: Annexure P-3 formula is missing, so price variation can't be calculated (R04).
-- Corrigendum No. 1 is not in the document set. Does it exist, and what did it change? Routed to the contracts manager (R13).
+- Corrigendum No. 1 was not found in the documents provided. The numbering suggests it **may** exist; this is not proof (D36). Does it exist, and what did it change? Routed to the contracts manager (R13).

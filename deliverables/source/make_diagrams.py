@@ -214,8 +214,8 @@ def roadmap():
     phases = [("1", "Requirements", "& strategy", "Complete · approved", GREEN),
               ("2", "Process map", "& prioritisation", "Complete · approved", GREEN),
               ("3", "Prototype", "design", "Complete · approved", GREEN),
-              ("4", "Working", "implementation", "Built · 74 tests pass", AMBER),
-              ("5", "Testing &", "validation", "Next", MUTED),
+              ("4", "Working", "implementation", "Complete · approved", GREEN),
+              ("5", "Testing &", "validation", "Done · awaiting review", AMBER),
               ("6", "Final four-page", "submission", "Not started", MUTED)]
     w, h, x0, y = 250, 110, 30, 70
     for i, (n, a, b, st, col) in enumerate(phases):

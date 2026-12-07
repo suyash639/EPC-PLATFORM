@@ -40,7 +40,8 @@ VARIANTS = {
 SEV_ICON = {"critical": "🟥 CRITICAL", "high": "🟧 HIGH", "medium": "🟨 MEDIUM", "low": "⬜ LOW"}
 STATUS_ICON = {"draft": "📝 draft", "approved": "✅ approved", "rejected": "❌ rejected", "needs_legal": "⚖️ legal"}
 BASIS = {"approved": "✅ approved inputs", "preview": "⚠️ PREVIEW (unapproved inputs)",
-         "missing": "⛔ cannot calculate", "needs_reviewer_choice": "✋ reviewer must choose"}
+         "missing": "⛔ cannot calculate", "needs_reviewer_choice": "✋ reviewer must choose",
+         "blocked": "⛔ blocked: source obligation failed validation", "invalid_input": "⛔ invalid input"}
 
 ss = st.session_state
 ss.setdefault("reg", None)
@@ -248,6 +249,9 @@ with tabs[1]:
             head = f"**{a.amend_id}** · {a.source_label} (p.{a.source_page}) → **{a.target_clause_id}** · " \
                    f"parsed by *{a.parsed_by}* · status **{a.status}**"
             body = f"{head}\n\nCorrigendum text: \"{a.sentence}\"\n\n{a.note}"
+            if a.parsed_by == "human":
+                body += (f"\n\nBefore: \"{a.old_text}\" → After: \"{a.new_text}\" · source {a.source_doc_id} "
+                         f"p.{a.source_page} · recorded by {a.recorded_by} ({a.recorded_role}) at {a.recorded_at}")
             (st.success if a.status == "applied" else st.info if a.status == "rejected" else st.error)(body)
             if a.status in ("pending_review",) and a.parsed_by == "ai":
                 st.caption(f'AI draft: replace "{a.old_text}" with "{a.new_text}"')
@@ -382,10 +386,11 @@ with tabs[2]:
                     cur = reg.interpretation(o.obligation_id, k)
                     st.markdown(f"**Interpretation needed: `{k}`.** The clause is silent, so no default is "
                                 f"applied (D25). Current: **{cur.value if cur else 'not chosen'}**")
+                    # Phase 5 fix U1: nothing pre-selected, so the reviewer must actively choose (D25).
                     pick = st.radio("Part weeks", list(ROUNDING_CHOICES), format_func=ROUNDING_CHOICES.get,
-                                    horizontal=True, key=f"int_{o.obligation_id}")
+                                    horizontal=True, index=None, key=f"int_{o.obligation_id}")
                     why = st.text_input("Reason (recorded in the audit log)", key=f"intwhy_{o.obligation_id}")
-                    if st.button("Record interpretation", key=f"intbtn_{o.obligation_id}"):
+                    if st.button("Record interpretation", key=f"intbtn_{o.obligation_id}", disabled=pick is None):
                         try:
                             review.set_interpretation(reg, o.obligation_id, k, pick, *reviewer(), comment=why)
                             flash("success", "Interpretation recorded.")
@@ -406,8 +411,11 @@ with tabs[2]:
             if not ok and o.review.status != "approved":
                 st.caption(f"Approve disabled: {why}")
             if b2.button("⚖️ Send to Legal", key=f"lg_{o.obligation_id}", disabled=o.review.status == "approved"):
-                review.send_to_legal(reg, o.obligation_id, name, role, comment)
-                st.rerun()
+                try:
+                    review.send_to_legal(reg, o.obligation_id, name, role, comment)
+                    st.rerun()
+                except ReviewError as exc:
+                    st.error(str(exc))
             if b3.button("❌ Reject", key=f"rj_{o.obligation_id}"):
                 try:
                     review.reject(reg, o.obligation_id, name, role, comment)
@@ -506,7 +514,7 @@ with tabs[4]:
     if not reg:
         st.info("Load documents first.")
     else:
-        st.caption("Risks come from a transparent rule library (R01–R14), not an AI score. Each one names its "
+        st.caption("Risks come from a transparent rule library (R01–R15), not an AI score. Each one names its "
                    "rule, clauses, why it has this severity, and who it is routed to.")
         for r in reg.risks:
             with st.container(border=True):
@@ -516,8 +524,11 @@ with tabs[4]:
                 st.caption(f"Clauses: {', '.join(r.clauses)} · Route to: {', '.join(r.route_to)} · "
                            f"Decision owner: {ROLE_LABELS[r.requires_role]} · Status: **{r.status}**")
                 if r.status == "open" and st.button("Acknowledge", key=f"ack_{r.risk_id}"):
-                    review.acknowledge_risk(reg, r.risk_id, *reviewer())
-                    st.rerun()
+                    try:
+                        review.acknowledge_risk(reg, r.risk_id, *reviewer())
+                        st.rerun()
+                    except ReviewError as exc:
+                        st.error(str(exc))
 
 # ------------------------------------------------------------------ 6. audit & export
 with tabs[5]:

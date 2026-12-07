@@ -1,0 +1,523 @@
+{
+ "meta": {
+  "name": "Appendix B gold set v1",
+  "source": "Appendix B of the assignment (fictional clauses), regenerated as data/sample/*.pdf. Pages are the pages of the generated sample PDFs.",
+  "prepared_by": "Claude Code, from the clause text (not from the demo fixture), 2026-12-07",
+  "machine_checks": "scripts/verify_gold.py: every anchor and every number below must occur verbatim in the clause text (and in the original assignment PDF, when its path is supplied). Re-run after any change.",
+  "human_signoff": "PENDING: a human reviewer should confirm each item before these numbers are used as accuracy claims.",
+  "matching": "A gold obligation matches an extracted one in the same clause whose category is in `category` and, where given, whose obligation_type is in `obligation_type` and whose `key` parameter equals the gold value. One-to-one, greedy by score.",
+  "scoring_fields": "party (exact, case-insensitive); numbers (numeric equality); contains (case-insensitive substring of the parameter, lists joined); equals (exact); absent (parameter must not be present); relationships (each [type, target] must be present); quote_contains (the evidence quote must contain this text)."
+ },
+ "clauses": [
+  {
+   "clause_id": "SCC 1.4",
+   "page": 1,
+   "title": "Time for Completion"
+  },
+  {
+   "clause_id": "SCC 4.1",
+   "page": 1,
+   "title": "Performance Bank Guarantee"
+  },
+  {
+   "clause_id": "SCC 7.2",
+   "page": 1,
+   "title": "Mobilisation Advance"
+  },
+  {
+   "clause_id": "SCC 9.1",
+   "page": 1,
+   "title": "Terms of Payment"
+  },
+  {
+   "clause_id": "SCC 12.1",
+   "page": 2,
+   "title": "Liquidated Damages"
+  },
+  {
+   "clause_id": "SCC 12.3",
+   "page": 2,
+   "title": "Milestone Liquidated Damages"
+  },
+  {
+   "clause_id": "SCC 14.1",
+   "page": 2,
+   "title": "Price Basis"
+  },
+  {
+   "clause_id": "SCC 14.2",
+   "page": 2,
+   "title": "Price Variation for Plates"
+  },
+  {
+   "clause_id": "SCC 16.2",
+   "page": 3,
+   "title": "Owner-Supplied Material"
+  },
+  {
+   "clause_id": "SCC 18.1",
+   "page": 3,
+   "title": "Notice of Claims"
+  },
+  {
+   "clause_id": "SCC 19.1",
+   "page": 3,
+   "title": "Variations"
+  },
+  {
+   "clause_id": "SCC 22.1",
+   "page": 3,
+   "title": "Defect Liability Period"
+  },
+  {
+   "clause_id": "SCC 25.1",
+   "page": 3,
+   "title": "Recovery of Dues"
+  },
+  {
+   "clause_id": "SCC 26.1",
+   "page": 3,
+   "title": "Limitation of Liability"
+  }
+ ],
+ "corrigenda": [
+  {
+   "clause_id": "Corrigendum No. 2",
+   "page": 1,
+   "doc": "corrigendum_2"
+  }
+ ],
+ "amendments": [
+  {
+   "source": "Corrigendum No. 2",
+   "target": "SCC 12.1",
+   "old_text": "0.5% of the Contract Price for each week",
+   "new_text": "1% of the Contract Price for each week"
+  }
+ ],
+ "must_not_amend": [
+  "SCC 1.4",
+  "SCC 4.1",
+  "SCC 7.2",
+  "SCC 9.1",
+  "SCC 12.3",
+  "SCC 14.1",
+  "SCC 14.2",
+  "SCC 16.2",
+  "SCC 18.1",
+  "SCC 19.1",
+  "SCC 22.1",
+  "SCC 25.1",
+  "SCC 26.1"
+ ],
+ "obligations": [
+  {
+   "gid": "G01",
+   "clause_id": "SCC 1.4",
+   "anchor": "completed within 18 (eighteen) months",
+   "category": [
+    "time"
+   ],
+   "obligation_type": [
+    "deadline"
+   ],
+   "key": {
+    "offset_value": 18
+   },
+   "party": "Contractor",
+   "numbers": {
+    "offset_value": 18
+   },
+   "contains": {
+    "offset_unit": "month",
+    "from_event": "LOA"
+   }
+  },
+  {
+   "gid": "G02",
+   "clause_id": "SCC 1.4",
+   "anchor": "handed over to the Contractor progressively",
+   "category": [
+    "time"
+   ],
+   "obligation_type": [
+    "condition",
+    "duty",
+    "right_of_owner"
+   ],
+   "party": "Owner",
+   "quote_contains": "progressively"
+  },
+  {
+   "gid": "G03",
+   "clause_id": "SCC 4.1",
+   "anchor": "Within 21 days of the LOA",
+   "category": [
+    "guarantee"
+   ],
+   "obligation_type": [
+    "deadline"
+   ],
+   "key": {
+    "offset_value": 21
+   },
+   "party": "Contractor",
+   "numbers": {
+    "offset_value": 21
+   },
+   "contains": {
+    "offset_unit": "day",
+    "from_event": "LOA"
+   }
+  },
+  {
+   "gid": "G04",
+   "clause_id": "SCC 4.1",
+   "anchor": "10% of the Contract Price, valid until 90 days beyond the end of the Defect Liability Period",
+   "category": [
+    "guarantee"
+   ],
+   "key": {
+    "amount_pct": 10
+   },
+   "party": "Contractor",
+   "numbers": {
+    "amount_pct": 10,
+    "validity_offset_value": 90
+   },
+   "contains": {
+    "validity_offset_unit": "day",
+    "validity_from_event": "Defect Liability"
+   },
+   "equals": {
+    "amount_basis": "contract_price"
+   }
+  },
+  {
+   "gid": "G05",
+   "clause_id": "SCC 7.2",
+   "anchor": "up to 10% of the Contract Price, at 10% simple interest per year",
+   "category": [
+    "advance"
+   ],
+   "numbers": {
+    "max_pct": 10,
+    "interest_pct_pa": 10,
+    "recovery_start_pct": 10,
+    "recovery_end_pct": 80
+   },
+   "contains": {
+    "interest_type": "simple",
+    "security": "bank guarantee"
+   },
+   "equals": {
+    "recovery_method": "not_stated"
+   }
+  },
+  {
+   "gid": "G06",
+   "clause_id": "SCC 9.1",
+   "anchor": "paid within 30 days of certification by the Engineer-in-Charge",
+   "category": [
+    "payment"
+   ],
+   "obligation_type": [
+    "deadline"
+   ],
+   "key": {
+    "offset_value": 30
+   },
+   "party": "Owner",
+   "numbers": {
+    "offset_value": 30
+   },
+   "contains": {
+    "offset_unit": "day",
+    "from_event": "certification"
+   }
+  },
+  {
+   "gid": "G07",
+   "clause_id": "SCC 9.1",
+   "anchor": "5% of each running bill shall be retained",
+   "category": [
+    "retention"
+   ],
+   "numbers": {
+    "retention_pct": 5
+   },
+   "contains": {
+    "release_event": "Defect Liability"
+   }
+  },
+  {
+   "gid": "G08",
+   "clause_id": "SCC 12.1",
+   "anchor": "1% of the Contract Price for each week",
+   "note": "As amended by Corrigendum No. 2. 0.5% here is the classic stale-rate error.",
+   "category": [
+    "ld"
+   ],
+   "party": "Contractor",
+   "numbers": {
+    "rate_pct": 1,
+    "cap_pct": 10
+   },
+   "equals": {
+    "part_period_rounding": "up",
+    "period": "week",
+    "rate_basis": "contract_price"
+   }
+  },
+  {
+   "gid": "G09",
+   "clause_id": "SCC 12.3",
+   "anchor": "within 14 months of the LOA",
+   "category": [
+    "time"
+   ],
+   "obligation_type": [
+    "deadline"
+   ],
+   "key": {
+    "offset_value": 14
+   },
+   "party": "Contractor",
+   "numbers": {
+    "offset_value": 14
+   },
+   "contains": {
+    "offset_unit": "month",
+    "from_event": "LOA",
+    "action": "mechanical completion"
+   }
+  },
+  {
+   "gid": "G10",
+   "clause_id": "SCC 12.3",
+   "anchor": "0.5% of the Contract Price per week",
+   "note": "Clause has no 'or part thereof' and its own ceiling is disapplied: no cap_pct may be invented.",
+   "category": [
+    "ld"
+   ],
+   "party": "Contractor",
+   "numbers": {
+    "rate_pct": 0.5
+   },
+   "equals": {
+    "part_period_rounding": "not_stated",
+    "period": "week"
+   },
+   "absent": [
+    "cap_pct"
+   ],
+   "relationships": [
+    [
+     "in_addition_to",
+     "SCC 12.1"
+    ],
+    [
+     "disapplies",
+     "SCC 12.1"
+    ]
+   ]
+  },
+  {
+   "gid": "G11",
+   "clause_id": "SCC 14.1",
+   "anchor": "The Contract Price is firm",
+   "category": [
+    "price"
+   ],
+   "key": {
+    "price_basis": "firm"
+   },
+   "equals": {
+    "price_basis": "firm"
+   }
+  },
+  {
+   "gid": "G12",
+   "clause_id": "SCC 14.2",
+   "anchor": "using the formula at Annexure P-3",
+   "category": [
+    "price"
+   ],
+   "key": {
+    "price_basis": "variable"
+   },
+   "contains": {
+    "formula_ref": "Annexure P-3",
+    "scope": "steel plates",
+    "condition": "solely attributable to the Owner"
+   },
+   "relationships": [
+    [
+     "overrides",
+     "SCC 14.1"
+    ]
+   ]
+  },
+  {
+   "gid": "G13",
+   "clause_id": "SCC 16.2",
+   "anchor": "Wastage beyond 2.5% shall be recovered from the Contractor at 1.5 times the issue rate",
+   "category": [
+    "material"
+   ],
+   "party": "Contractor",
+   "numbers": {
+    "threshold_value": 8,
+    "wastage_allowance_pct": 2.5,
+    "recovery_multiplier": 1.5
+   },
+   "contains": {
+    "recovery_rate_basis": "issue rate"
+   }
+  },
+  {
+   "gid": "G14",
+   "clause_id": "SCC 16.2",
+   "anchor": "The Contractor shall account for all such material",
+   "note": "Implied reconciliation duty. Counted as captured if any SCC 16.2 obligation quotes it.",
+   "category": [
+    "material"
+   ],
+   "quote_contains": "account for all such material",
+   "match_by_quote": true
+  },
+  {
+   "gid": "G15",
+   "clause_id": "SCC 18.1",
+   "anchor": "within 14 days of the event giving rise to it",
+   "category": [
+    "notice"
+   ],
+   "party": "Contractor",
+   "numbers": {
+    "days": 14
+   },
+   "contains": {
+    "recipient": "Engineer-in-Charge",
+    "form": "writing",
+    "consequence": "waived",
+    "from_event": "event"
+   }
+  },
+  {
+   "gid": "G16",
+   "clause_id": "SCC 19.1",
+   "anchor": "up to 25% of the Contract Price",
+   "category": [
+    "variation"
+   ],
+   "numbers": {
+    "band_pct": 25
+   },
+   "equals": {
+    "eot_allowed": false
+   },
+   "contains": {
+    "rate_basis": "rates"
+   }
+  },
+  {
+   "gid": "G17",
+   "clause_id": "SCC 22.1",
+   "anchor": "whichever ends later",
+   "category": [
+    "dlp"
+   ],
+   "equals": {
+    "combine": "later_of"
+   },
+   "contains": {
+    "options": "final acceptance"
+   },
+   "numbers_in_list": {
+    "options": [
+     12,
+     18
+    ]
+   }
+  },
+  {
+   "gid": "G18",
+   "clause_id": "SCC 25.1",
+   "anchor": "any other contract with the Owner",
+   "category": [
+    "recovery"
+   ],
+   "contains": {
+    "scope": "other contract"
+   }
+  },
+  {
+   "gid": "G19",
+   "clause_id": "SCC 26.1",
+   "anchor": "shall not exceed 100% of the Contract Price",
+   "category": [
+    "liability"
+   ],
+   "party": "Contractor",
+   "numbers": {
+    "cap_pct": 100
+   },
+   "contains": {
+    "exclusions": "fraud",
+    "excluded_losses": "consequential"
+   }
+  }
+ ],
+ "expected_issues": [
+  {
+   "id": "I1",
+   "what": "SCC 12.1 financial term amended by Corrigendum No. 2",
+   "risk_rule": "R01",
+   "clause": "SCC 12.1"
+  },
+  {
+   "id": "I2",
+   "what": "SCC 12.3 x SCC 26.1 interaction routed to Legal",
+   "risk_rule": "R02",
+   "clause": "SCC 12.3"
+  },
+  {
+   "id": "I3",
+   "what": "Annexure P-3 not in the document set",
+   "flag": "MISSING_REFERENCE",
+   "clause": "SCC 14.2",
+   "risk_rule": "R04"
+  },
+  {
+   "id": "I4",
+   "what": "SCC 12.3 part-week counting not stated",
+   "flag": "NOT_STATED:part_period_rounding",
+   "clause": "SCC 12.3"
+  },
+  {
+   "id": "I5",
+   "what": "SCC 7.2 recovery method not stated",
+   "flag": "NOT_STATED:recovery_method",
+   "clause": "SCC 7.2"
+  },
+  {
+   "id": "I6",
+   "what": "Possible missing Corrigendum No. 1",
+   "risk_rule": "R13",
+   "clause": "Corrigendum No. 2"
+  },
+  {
+   "id": "I7",
+   "what": "Claim notice 14 days with deemed-waiver consequence (time bar)",
+   "risk_rule": "R03",
+   "clause": "SCC 18.1"
+  },
+  {
+   "id": "I8",
+   "what": "Set-off across other contracts",
+   "risk_rule": "R09",
+   "clause": "SCC 25.1"
+  }
+ ]
+}

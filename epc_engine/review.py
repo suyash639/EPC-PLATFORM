@@ -9,7 +9,7 @@ import copy
 from typing import Any
 
 from . import risks as risk_rules
-from .models import AuditEvent, ContractRegister, Interpretation, ReviewEdit, Role, now_iso
+from .models import ROLE_LABELS, AuditEvent, ContractRegister, Interpretation, ReviewEdit, Role, now_iso
 from .rules.money import ROUNDING_CHOICES
 from .validate import validate_obligation
 
@@ -24,6 +24,17 @@ class ReviewError(PermissionError):
 def _audit(reg, actor, role, action, target, before=None, after=None, comment=""):
     reg.audit.append(AuditEvent(actor=actor, role=role, action=action, target_id=target,
                                 before=before, after=after, comment=comment))
+
+
+def _need_name(reviewer: str) -> None:
+    if not (reviewer or "").strip():
+        raise ReviewError("Reviewer name is required.")
+
+
+def _need_role(role: Role, allowed: set[str], what: str) -> None:
+    if role not in allowed:
+        names = " or ".join(sorted(ROLE_LABELS[r] for r in allowed))
+        raise ReviewError(f"Role '{role}' cannot {what} ({names} only).")
 
 
 def _ob(reg, oid):
@@ -60,9 +71,14 @@ def approve(reg: ContractRegister, oid: str, reviewer: str, role: Role, comment:
 
 
 def reject(reg: ContractRegister, oid: str, reviewer: str, role: Role, comment: str) -> None:
+    _need_name(reviewer)
     if not comment.strip():
         raise ReviewError("A reason is required to reject.")
     o = _ob(reg, oid)
+    _need_role(role, APPROVER_ROLES, "reject obligations")
+    if (o.requires_legal or o.review.status == "needs_legal") and role != "legal":
+        raise ReviewError("This item is flagged for legal review. Only a Legal reviewer can reject it; "
+                          "a Contracts Manager can send it to Legal.")
     before = o.review.status
     o.review.status, o.review.reviewer, o.review.role, o.review.at, o.review.comment = \
         "rejected", reviewer, role, now_iso(), comment
@@ -70,6 +86,7 @@ def reject(reg: ContractRegister, oid: str, reviewer: str, role: Role, comment: 
 
 
 def send_to_legal(reg: ContractRegister, oid: str, reviewer: str, role: Role, comment: str = "") -> None:
+    _need_name(reviewer)
     o = _ob(reg, oid)
     if o.review.status == "approved":
         raise ReviewError("Already approved.")
@@ -84,10 +101,14 @@ def send_to_legal(reg: ContractRegister, oid: str, reviewer: str, role: Role, co
 def edit(reg: ContractRegister, oid: str, reviewer: str, role: Role, changes: dict[str, Any],
          comment: str = "") -> None:
     """Edit fields; status returns to draft; validation re-runs; the diff is recorded."""
+    _need_name(reviewer)
+    _need_role(role, APPROVER_ROLES, "edit obligations")
     o = _ob(reg, oid)
     bad = set(changes) - EDITABLE
     if bad:
         raise ReviewError(f"Fields not editable: {sorted(bad)}")
+    if "parameters" in changes and not isinstance(changes["parameters"], dict):
+        raise ReviewError("parameters must be an object of name → value.")
     clause = reg.clause(o.clause_id)
     for field, after in changes.items():
         if field == "evidence.quote":
@@ -126,6 +147,8 @@ def set_interpretation(reg: ContractRegister, oid: str, field: str, value: str, 
 
 
 def clear_interpretation(reg: ContractRegister, oid: str, field: str, reviewer: str, role: Role) -> None:
+    _need_name(reviewer)
+    _need_role(role, APPROVER_ROLES, "clear an interpretation")
     prev = reg.interpretation(oid, field)
     reg.interpretations = [i for i in reg.interpretations if not (i.obligation_id == oid and i.field == field)]
     _audit(reg, reviewer, role, "clear_interpretation", f"{oid}.{field}", prev.value if prev else None, None)
@@ -135,6 +158,11 @@ def acknowledge_risk(reg: ContractRegister, risk_id: str, reviewer: str, role: R
     r = next((r for r in reg.risks if r.risk_id == risk_id), None)
     if r is None:
         raise ReviewError(f"Unknown risk {risk_id}")
+    _need_name(reviewer)
+    if r.requires_role == "legal":
+        _need_role(role, {"legal"}, f"acknowledge a risk that requires Legal ({r.rule_code})")
+    else:
+        _need_role(role, APPROVER_ROLES | {r.requires_role}, f"acknowledge risk {r.rule_code}")
     before = r.status
     r.status = "acknowledged"
     _audit(reg, reviewer, role, "acknowledge_risk", risk_id, before, "acknowledged", comment)

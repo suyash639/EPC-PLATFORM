@@ -114,7 +114,7 @@ def test_different_clauses_do_not_need_order():
 
 def test_gap_in_corrigendum_numbering_is_warned():
     _, _, _, warnings = _run(C2)
-    assert any("Corrigendum No. 1 not in the document set" in w for w in warnings)
+    assert any("Possible missing corrigendum: No. 1" in w and "not proof" in w for w in warnings)
 
 
 def test_precedence_rules_labelled_as_assumptions(reg):

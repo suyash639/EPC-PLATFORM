@@ -5,7 +5,7 @@ from datetime import date, timedelta
 from typing import Optional
 
 from ..models import CalcResult, ContractRegister, Obligation
-from .common import add_offset, basis, find, ids, missing, notes_for, text_of
+from .common import add_offset, basis, blocked, find, ids, missing, notes_for, text_of
 
 A11 = "A11: months are calendar months (month-end clamps, e.g. 31 Jan + 1 month = 28/29 Feb); days are calendar days."
 
@@ -21,10 +21,21 @@ def notice_ob(reg): return find(reg, lambda o: o.category == "notice")
 def payment_ob(reg): return find(reg, lambda o: o.category == "payment" and o.obligation_type == "deadline")
 
 
+TRIGGER_WORDS = {"LOA": ("loa", "letter of acceptance"), "certification date": ("certif",)}
+
+
 def _offset_date(name: str, start: date, o: Optional[Obligation], start_label: str) -> CalcResult:
     if o is None:
         return missing(name, "the obligation that defines it was not extracted or was rejected.")
+    if (b := blocked(name, [o])):
+        return b
     p = o.parameters
+    trig = str(p.get("from_event", ""))
+    words = TRIGGER_WORDS.get(start_label, ())
+    if words and not any(w in trig.lower() for w in words):
+        # Phase 5 fix B10: never date an obligation from the LOA when its trigger is a different event.
+        return missing(name, f"{o.obligation_id} runs from '{trig or 'an unstated event'}', not from the "
+                             f"{start_label}. The date of that event is not known to the tool.")
     try:
         d = add_offset(start, p["offset_value"], p["offset_unit"])
     except (KeyError, ValueError, TypeError) as exc:
@@ -55,6 +66,8 @@ def key_dates(reg: ContractRegister) -> list[CalcResult]:
         planned.append("FA = planned completion due")
     if d_o is None or mc_date is None or fa_date is None:
         dlp = missing("DLP end", "DLP clause or the MC/FA dates are not available.")
+    elif (b := blocked("DLP end", [d_o])):
+        dlp = b
     else:
         events = {"final acceptance": fa_date, "mechanical completion": mc_date}
         parts, ends = [], []
@@ -68,7 +81,11 @@ def key_dates(reg: ContractRegister) -> list[CalcResult]:
             ends.append(end)
             parts.append(f"{opt['from_event']} {start.isoformat()} + {opt['months']} m = {end.isoformat()}")
         combine = d_o.parameters.get("combine")
-        if not ends or combine != "later_of":
+        if len(ends) != len(d_o.parameters.get("options", [])) or not ends:
+            # Phase 5 fix B9: "later of" over only the options we could date would understate the DLP.
+            dlp = missing("DLP end", "a DLP option's trigger event could not be dated: " + "; ".join(parts)
+                          + ". 'Whichever ends later' cannot be decided from a subset of the options.")
+        elif combine != "later_of":
             dlp = missing("DLP end", f"cannot combine options ({combine}).")
         else:
             end = max(ends)
@@ -86,6 +103,8 @@ def key_dates(reg: ContractRegister) -> list[CalcResult]:
     g = pbg_ob(reg)
     if g is None or dlp.value is None:
         out.append(missing("PBG validity required until", "PBG clause or DLP end unavailable."))
+    elif (b := blocked("PBG validity required until", [g])):
+        out.append(b)
     else:
         p = g.parameters
         try:
@@ -100,7 +119,9 @@ def key_dates(reg: ContractRegister) -> list[CalcResult]:
             out.append(missing("PBG validity required until", f"{g.obligation_id} parameters unusable ({exc})."))
 
     r = retention_ob(reg)
-    if r is not None and dlp.value is not None:
+    if r is not None and dlp.value is not None and r.blocked:
+        out.append(blocked("Retention release: eligible after", [r]))
+    elif r is not None and dlp.value is not None:
         out.append(CalcResult(
             name="Retention release: eligible after" + (" (planned)" if planned else ""),
             value=dlp.value, display=dlp.value.isoformat(),
@@ -113,6 +134,8 @@ def claim_notice_deadline(reg: ContractRegister, event_date: date) -> CalcResult
     o = notice_ob(reg)
     if o is None:
         return missing("Claim notice deadline", "no notice obligation extracted.")
+    if (b := blocked("Claim notice deadline", [o])):
+        return b
     d = event_date + timedelta(days=int(o.parameters["days"]))
     return CalcResult(
         name="Claim notice deadline", value=d, display=d.isoformat(),

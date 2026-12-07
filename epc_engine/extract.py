@@ -33,7 +33,8 @@ def build_obligations(clause: Clause, raw: dict, provider, amendments: list[Amen
         if a.status == "applied" and a.target_clause_id == clause.clause_id:
             amend_ev.append(AmendmentEvidence(amend_id=a.amend_id, source=a.source_label, doc_id=a.source_doc_id,
                                               page=a.source_page, old_text=a.old_text, new_text=a.new_text,
-                                              parsed_by=a.parsed_by))
+                                              parsed_by=a.parsed_by, recorded_by=a.recorded_by,
+                                              recorded_role=a.recorded_role, recorded_at=a.recorded_at))
     out = []
     for n, item in enumerate(raw["obligations"], start=1):
         if not isinstance(item, dict):

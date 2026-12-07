@@ -17,8 +17,8 @@ from .ingest import load_pdf
 from .llm.base import LLMError
 from .llm.factory import provider_label
 from .llm.prompts import AMEND_PROMPT_VERSION, AMEND_SYSTEM
-from .models import (Amendment, AuditEvent, ContractRegister, Document, HumanDecisions, Inputs, Role,
-                     norm_text)
+from .models import (Amendment, AuditEvent, ContractRegister, Document, Flag, HumanDecisions, Inputs, Role,
+                     norm_text, now_iso)
 from .review import ReviewError
 from .segment import segment
 from .validate import validate_obligation
@@ -82,8 +82,10 @@ def build_register(documents: list[Document], provider, inputs: Optional[Inputs]
         for c in clauses:
             (corr_clauses if c.kind == "corrigendum" else contract_clauses).append(c)
     ids = [c.clause_id for c in contract_clauses if c.kind == "clause"]
-    for cid in sorted({i for i in ids if ids.count(i) > 1}):
-        reg.warnings.append(f"{cid} appears in more than one document; check which is current.")
+    dup_ids = sorted({i for i in ids if ids.count(i) > 1})
+    for cid in dup_ids:
+        reg.warnings.append(f"{cid} appears in more than one document; check which is current. Its obligations "
+                            f"are blocked and amendments to it are not applied until this is resolved.")
 
     # 3. amendments (deterministic) + live-mode AI drafts for non-standard wording
     drafts = _ai_parse_unparsed(provider, corr_clauses, contract_clauses, decisions)
@@ -113,6 +115,12 @@ def build_register(documents: list[Document], provider, inputs: Optional[Inputs]
                 reg.extraction.append(prev_status)
             continue
         obs, status = extract_clause(c, provider, amendments)
+        first_copy = next(x for x in contract_clauses if x.clause_id == c.clause_id)
+        if c.clause_id in dup_ids and c is not first_copy:
+            # Phase 5 fix B11: unique ids for a second copy of the same clause number
+            for o in obs:
+                o.obligation_id = o.obligation_id.replace(f"OBL-{c.clause_id.replace(' ', '')}-",
+                                                          f"OBL-{c.clause_id.replace(' ', '')}@{c.doc_id}-")
         for o in obs:
             validate_obligation(o, c.current.text, corpus)
             old = prev_obs.get(o.obligation_id)
@@ -124,6 +132,11 @@ def build_register(documents: list[Document], provider, inputs: Optional[Inputs]
         reg.obligations += obs
         reg.extraction.append(status)
 
+    for o in reg.obligations:
+        if o.clause_id in dup_ids and not any(f.code == "DUPLICATE_CLAUSE_ID" for f in o.flags):
+            o.flags.append(Flag(code="DUPLICATE_CLAUSE_ID", severity="critical", blocking=True,
+                                message=f"{o.clause_id} appears in more than one document ({o.evidence.doc_id} is one). "
+                                        f"Resolve which copy is current before approving."))
     keep = {o.obligation_id for o in reg.obligations}
     reg.interpretations = [i for i in reg.interpretations if i.obligation_id in keep]
     # 6. risks
@@ -172,15 +185,25 @@ def decide_amendment(reg: ContractRegister, provider, action: str, reviewer: str
     elif action == "record_manual":
         if not (target and old_text and source_label):
             raise ReviewError("Target clause, exact old words and the corrigendum label are required.")
-        src = next((c for c in reg.clauses if c.clause_id == source_label), None)
+        # D35 safeguard: the original document reference must be retained, so the corrigendum
+        # named must actually be in the document set.
+        src = next((c for c in reg.corrigenda if c.clause_id == source_label), None)
+        if src is None:
+            raise ReviewError(f"\"{source_label}\" is not a corrigendum in the document set. "
+                              f"Known: {[c.clause_id for c in reg.corrigenda]}")
         n = len(d.manual_amendments) + 1
+        amend_id = f"AMD-MAN-{n:02d}"
+        at = now_iso()
         d.manual_amendments.append(Amendment(
-            amend_id=f"AMD-MAN-{n:02d}", source_label=source_label,
-            source_doc_id=src.doc_id if src else "", source_page=src.page_start if src else 0,
+            amend_id=amend_id, source_label=source_label,
+            source_doc_id=src.doc_id, source_page=src.page,
             target_clause_id=target, op="replace_words", old_text=norm_text(old_text),
             new_text=norm_text(new_text), sentence=norm_text(sentence), parsed_by="human",
-            status="pending_review", note=f"Recorded by {reviewer} ({role}). {comment}".strip()))
-        before, after = None, f"{target}: \"{old_text}\" → \"{new_text}\""
+            status="pending_review", note=f"Recorded manually by {reviewer} ({role}) at {at}. {comment}".strip(),
+            recorded_by=reviewer, recorded_role=role, recorded_at=at))
+        before = {"clause": target, "text": norm_text(old_text)}
+        after = {"clause": target, "text": norm_text(new_text), "source": f"{source_label} ({src.doc_id} p.{src.page})",
+                 "corrigendum_sentence": norm_text(sentence)}
     else:
         raise ReviewError(f"Unknown action {action}")
     reg.audit.append(AuditEvent(actor=reviewer, role=role, action=f"amendment_{action}",

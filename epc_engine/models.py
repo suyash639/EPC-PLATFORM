@@ -124,6 +124,10 @@ class Amendment(BaseModel):
     status: AmendStatus = "pending_review"
     note: str = ""
     resulting_version: Optional[int] = None
+    # human-recorded amendments (D35 safeguard): who, in what role, when
+    recorded_by: str = ""
+    recorded_role: str = ""
+    recorded_at: str = ""
 
 
 class PrecedenceRule(BaseModel):
@@ -156,6 +160,9 @@ class AmendmentEvidence(BaseModel):
     old_text: str
     new_text: str
     parsed_by: str
+    recorded_by: str = ""
+    recorded_role: str = ""
+    recorded_at: str = ""
 
 
 class Provenance(BaseModel):
@@ -257,7 +264,8 @@ class CalcResult(BaseModel):
     inputs: dict[str, Any] = Field(default_factory=dict)
     source_clauses: list[str] = Field(default_factory=list)
     assumptions: list[str] = Field(default_factory=list)
-    basis_status: Literal["approved", "preview", "missing", "needs_reviewer_choice"] = "preview"
+    basis_status: Literal["approved", "preview", "missing", "needs_reviewer_choice", "blocked",
+                          "invalid_input"] = "preview"
     notes: list[str] = Field(default_factory=list)
     tag: str = "[Calc]"
 
@@ -298,7 +306,7 @@ class Interpretation(BaseModel):
 
 
 class Inputs(BaseModel):
-    contract_price_cr: float = 100.0            # A1: illustrative
+    contract_price_cr: float = Field(default=100.0, gt=0)   # A1: illustrative; must be positive
     loa_date: date = date(2027, 1, 1)           # illustrative
     bid_due_date: Optional[date] = None
     actual_mc_date: Optional[date] = None

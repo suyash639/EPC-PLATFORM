@@ -1,7 +1,7 @@
 """Deterministic checks on every extracted obligation (runs identically in live and demo mode).
 
 Blocking flags (approval impossible until edited and re-validated):
-  UNGROUNDED_QUOTE, UNGROUNDED_NUMBER, MISSING_PARAMETER, UNKNOWN_PARAMETER
+  UNGROUNDED_QUOTE, UNGROUNDED_NUMBER, MISSING_PARAMETER, UNKNOWN_PARAMETER, INVALID_PARAMETER
 Non-blocking flags: MISSING_REFERENCE, NOT_STATED (clause silent -> human interpretation needed)
 """
 from __future__ import annotations
@@ -11,6 +11,35 @@ from typing import Any, Iterable
 
 from .llm.prompts import PARAM_REGISTRY, registry_key
 from .models import Flag, Obligation, Validation, norm_text
+
+# Parameters that feed arithmetic must be real numbers in a sane range (Phase 5 fix B2).
+NUMERIC = {"offset_value", "rate_pct", "cap_pct", "amount_pct", "validity_offset_value", "max_pct",
+           "interest_pct_pa", "recovery_start_pct", "recovery_end_pct", "retention_pct", "threshold_value",
+           "wastage_allowance_pct", "recovery_multiplier", "days", "band_pct"}
+PERCENT_MAX_100 = {"rate_pct", "amount_pct", "max_pct", "interest_pct_pa", "recovery_start_pct",
+                   "recovery_end_pct", "retention_pct", "wastage_allowance_pct", "band_pct"}
+ENUMS = {"part_period_rounding": {"up", "completed_weeks", "not_stated"},
+         "offset_unit": {"day", "days", "week", "weeks", "month", "months", "year", "years"},
+         "validity_offset_unit": {"day", "days", "week", "weeks", "month", "months", "year", "years"}}
+
+
+def param_problems(params: dict) -> list[str]:
+    out = []
+    for k, v in params.items():
+        if k in NUMERIC:
+            if isinstance(v, bool) or not isinstance(v, (int, float)):
+                out.append(f"{k} must be a number (got {v!r})")
+            elif v < 0:
+                out.append(f"{k} must not be negative (got {v:g})")
+            elif k in PERCENT_MAX_100 and v > 100:
+                out.append(f"{k} is a percentage above 100 (got {v:g})")
+        elif k in ENUMS and str(v).lower() not in ENUMS[k]:
+            out.append(f"{k} must be one of {sorted(ENUMS[k])} (got {v!r})")
+    s, e = params.get("recovery_start_pct"), params.get("recovery_end_pct")
+    if all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (s, e)) and s >= e:
+        out.append(f"recovery_start_pct ({s:g}) must be below recovery_end_pct ({e:g})")
+    return out
+
 
 REF = re.compile(r"\b(?:(?:SCC|GCC)\s+\d+(?:\.\d+)*|Annexure\s+[A-Z0-9]+(?:-[A-Z0-9]+)?|Corrigendum\s+No\.\s*\d+)")
 NUM = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
@@ -43,7 +72,7 @@ def validate_obligation(ob: Obligation, clause_text: str, corpus_ids: Iterable[s
     corpus = set(corpus_ids)
     text = norm_text(clause_text)
     v = Validation(schema_ok=True)
-    flags = [f for f in ob.flags if not f.code.startswith(("UNGROUNDED", "MISSING_", "UNKNOWN_", "NOT_STATED"))]
+    flags = [f for f in ob.flags if not f.code.startswith(("UNGROUNDED", "MISSING_", "UNKNOWN_", "NOT_STATED", "INVALID_"))]
 
     # quote found verbatim
     v.quote_found = bool(ob.evidence.quote) and norm_text(ob.evidence.quote) in text
@@ -73,6 +102,12 @@ def validate_obligation(ob: Obligation, clause_text: str, corpus_ids: Iterable[s
     if v.unknown_params:
         flags.append(Flag(code="UNKNOWN_PARAMETER", severity="high", blocking=True,
                           message=f"Parameter(s) not in the registry: {', '.join(v.unknown_params)}."))
+
+    # types and ranges of parameters that feed calculations
+    problems = param_problems(ob.parameters if isinstance(ob.parameters, dict) else {})
+    if problems:
+        flags.append(Flag(code="INVALID_PARAMETER", severity="high", blocking=True,
+                          message="Invalid parameter value(s): " + "; ".join(problems) + "."))
 
     # references resolve
     targets = [r.target for r in ob.relationships] + refs_in(ob.evidence.quote)

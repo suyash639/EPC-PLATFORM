@@ -195,6 +195,8 @@ def apply_amendments(clauses: list[Clause], corr_clauses: list[Clause], decision
     ordered = order_corrigenda(infos, decisions, bid_due)
     rank = {i.clause_id: i.order_rank for i in ordered}
     by_id = {c.clause_id: c for c in clauses}
+    _ids = [c.clause_id for c in clauses if c.kind == "clause"]
+    dup_docs = {i: [c.doc_id for c in clauses if c.clause_id == i] for i in _ids if _ids.count(i) > 1}
 
     amendments: list[Amendment] = []
     for cc in sorted(corr_clauses, key=lambda c: rank[c.clause_id]):
@@ -210,8 +212,9 @@ def apply_amendments(clauses: list[Clause], corr_clauses: list[Clause], decision
     if nums:
         missing = [n for n in range(1, nums[-1]) if n not in nums]
         if missing:
-            warnings.append("Corrigendum No. " + ", ".join(map(str, missing)) +
-                            " not in the document set. It may exist and may amend clauses; confirm.")
+            warnings.append("Possible missing corrigendum: No. " + ", ".join(map(str, missing)) +
+                            " was not found in the documents provided. The numbering suggests it may exist; "
+                            "this is not proof. Confirm with the tender file.")
 
     # ---- statuses that do not depend on text
     for a in amendments:
@@ -220,6 +223,12 @@ def apply_amendments(clauses: list[Clause], corr_clauses: list[Clause], decision
         elif a.parsed_by == "ai" and a.amend_id not in decisions.approved_ai_amendments:
             a.status = "pending_review"
             a.note = a.note or "AI-parsed draft: not applied until a human approves it."
+        elif a.target_clause_id in dup_docs:
+            # Phase 5 fix B11: never guess which copy of a duplicated clause a corrigendum amends.
+            a.status = "failed_ambiguous"
+            a.note = (f"{a.target_clause_id} appears in more than one document ({', '.join(dup_docs[a.target_clause_id])}). "
+                      f"The tool cannot tell which copy this corrigendum amends, so nothing was changed. "
+                      f"Remove the superseded document or confirm which is current.")
         elif a.target_clause_id not in by_id and a.op != "unknown":
             a.status = "failed_not_found"
             a.note = (f"Target clause {a.target_clause_id} is not in the document set (missing page, "
